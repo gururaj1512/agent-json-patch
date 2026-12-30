@@ -1,5 +1,10 @@
 'use strict';
 
+// MODULES //
+
+var PatchError = require( './patch_error.js' );
+
+
 // VARIABLES //
 
 // Matches every `~`:
@@ -9,17 +14,38 @@ var RE_TILDE = /~/g;
 var RE_SLASH = /\//g;
 
 
+// FUNCTIONS //
+
+/**
+* Tests if a value is an array of strings.
+*
+* @private
+* @param {*} value - value to test
+* @returns {boolean} boolean indicating if a value is an array of strings
+*/
+function isStringArray( value ) {
+	var i;
+
+	if ( !Array.isArray( value ) ) {
+		return false;
+	}
+
+	for ( i = 0; i < value.length; i++ ) {
+		if ( typeof value[ i ] !== 'string' ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+
 // MAIN //
 
 /**
 * Joins reference tokens into a JSON Pointer (RFC 6901, section 3).
 *
-* ## Notes
-*
-* -   The error message does not include the tokens, as they may be private.
-*
 * @param {Array<string>} tokens - reference tokens
-* @throws {TypeError} must provide an array of strings
+* @throws {PatchError} must provide an array of strings
 * @returns {string} JSON Pointer
 *
 * @example
@@ -34,16 +60,12 @@ function formatPointer( tokens ) {
 	var pointer;
 	var i;
 
-	if ( !Array.isArray( tokens ) ) {
-		throw new TypeError( 'invalid argument. Must provide an array of strings.' );
+	if ( !isStringArray( tokens ) ) {
+		throw new PatchError( 'INVALID_POINTER', null, 'tokens must be an array of strings' );
 	}
 	pointer = '';
 
 	for ( i = 0; i < tokens.length; i++ ) {
-		if ( typeof tokens[ i ] !== 'string' ) {
-			throw new TypeError( 'invalid argument. Must provide an array of strings.' );
-		}
-
 		// Encode `~` first. Otherwise, `/` would become `~01` instead of `~1`:
 		pointer += '/' + tokens[ i ].replace( RE_TILDE, '~0' ).replace( RE_SLASH, '~1' );
 	}

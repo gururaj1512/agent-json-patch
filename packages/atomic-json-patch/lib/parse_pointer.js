@@ -1,5 +1,10 @@
 'use strict';
 
+// MODULES //
+
+var PatchError = require( './patch_error.js' );
+
+
 // VARIABLES //
 
 // Matches a `~` which is not followed by `0` or `1`:
@@ -19,11 +24,13 @@ var RE_ESCAPED_TILDE = /~0/g;
 *
 * ## Notes
 *
-* -   Returns `null` instead of throwing, as pointers often come from a patch we did not write.
 * -   Checks only the syntax, so it accepts unsafe keys, such as `__proto__`.
 *
 * @param {string} pointer - JSON Pointer
-* @returns {(Array<string>|null)} reference tokens or null
+* @throws {PatchError} must provide a string
+* @throws {PatchError} pointer must be empty or start with `/`
+* @throws {PatchError} each `~` must be followed by `0` or `1`
+* @returns {Array<string>} reference tokens
 *
 * @example
 * var tokens = parsePointer( '/a~1b/0' );
@@ -32,25 +39,24 @@ var RE_ESCAPED_TILDE = /~0/g;
 * @example
 * var tokens = parsePointer( '' );
 * // returns []
-*
-* @example
-* var tokens = parsePointer( 'a/b' );
-* // returns null
 */
 function parsePointer( pointer ) {
 	var tokens;
 	var i;
 
 	if ( typeof pointer !== 'string' ) {
-		return null;
+		throw new PatchError( 'INVALID_POINTER', null, 'pointer must be a string' );
 	}
 
 	// An empty pointer refers to the whole document:
 	if ( pointer === '' ) {
 		return [];
 	}
-	if ( pointer[ 0 ] !== '/' || RE_INVALID_ESCAPE.test( pointer ) ) {
-		return null;
+	if ( pointer[ 0 ] !== '/' ) {
+		throw new PatchError( 'INVALID_POINTER', pointer, 'pointer must be empty or start with `/`' );
+	}
+	if ( RE_INVALID_ESCAPE.test( pointer ) ) {
+		throw new PatchError( 'INVALID_POINTER', pointer, 'each `~` in a pointer must be followed by `0` or `1`' );
 	}
 
 	// Skip the first `/`, as it does not separate two tokens:

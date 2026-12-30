@@ -3,27 +3,9 @@
 // MODULES //
 
 var tape = require( 'tape' );
+var PatchError = require( './../lib/patch_error.js' );
 var parsePointer = require( './../lib/parse_pointer.js' );
 var formatPointer = require( './../lib/format_pointer.js' );
-
-
-// FUNCTIONS //
-
-/**
-* Returns the error thrown by `formatPointer`.
-*
-* @private
-* @param {*} tokens - value to provide
-* @returns {(Error|null)} error or null
-*/
-function catchError( tokens ) {
-	try {
-		formatPointer( tokens );
-	} catch ( err ) {
-		return err;
-	}
-	return null;
-}
 
 
 // TESTS //
@@ -68,10 +50,12 @@ tape( 'formatPointer: `parsePointer` gives back the same tokens', function test(
 	t.end();
 });
 
-tape( 'formatPointer: the function throws a `TypeError` if not provided an array of strings', function test( t ) {
+tape( 'formatPointer: the function throws an error if not provided an array of strings', function test( t ) {
+	var expected;
 	var values;
 	var i;
 
+	expected = new PatchError( 'INVALID_POINTER', null, 'tokens must be an array of strings' );
 	values = [
 		'/foo',
 		5,
@@ -88,18 +72,13 @@ tape( 'formatPointer: the function throws a `TypeError` if not provided an array
 		[ 'a', null ],
 		[ void 0 ],
 		[ [ 'a' ] ],
-		new Array( 1 )
+		new Array( 1 ),
+		[ 'secret', 12345 ]
 	];
 
 	for ( i = 0; i < values.length; i++ ) {
-		t.ok( catchError( values[ i ] ) instanceof TypeError, 'throws a TypeError for value ' + i );
+		t.throws( formatPointer.bind( null, values[ i ] ), expected, 'throws for value ' + i );
 	}
-	t.end();
-});
-
-tape( 'formatPointer: the error message does not include the tokens', function test( t ) {
-	var err = catchError( [ 'secret', 12345 ] );
-	t.strictEqual( err.message, 'invalid argument. Must provide an array of strings.', 'returns expected message' );
 	t.end();
 });
 

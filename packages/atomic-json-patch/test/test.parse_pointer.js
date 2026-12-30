@@ -3,6 +3,7 @@
 // MODULES //
 
 var tape = require( 'tape' );
+var PatchError = require( './../lib/patch_error.js' );
 var parsePointer = require( './../lib/parse_pointer.js' );
 
 
@@ -78,7 +79,8 @@ tape( 'parsePointer: the function does not change characters which are not escap
 	t.end();
 });
 
-tape( 'parsePointer: the function returns `null` if the syntax is not valid', function test( t ) {
+tape( 'parsePointer: the function throws an error if the pointer does not start with `/`', function test( t ) {
+	var expected;
 	var values;
 	var i;
 
@@ -89,6 +91,22 @@ tape( 'parsePointer: the function returns `null` if the syntax is not valid', fu
 		' /foo',
 		'#/foo',
 		'~0',
+		'~'
+	];
+
+	for ( i = 0; i < values.length; i++ ) {
+		expected = new PatchError( 'INVALID_POINTER', values[ i ], 'pointer must be empty or start with `/`' );
+		t.throws( parsePointer.bind( null, values[ i ] ), expected, 'throws for ' + JSON.stringify( values[ i ] ) );
+	}
+	t.end();
+});
+
+tape( 'parsePointer: the function throws an error if a `~` is not followed by `0` or `1`', function test( t ) {
+	var expected;
+	var values;
+	var i;
+
+	values = [
 		'/~',
 		'/~2',
 		'/~a',
@@ -99,15 +117,18 @@ tape( 'parsePointer: the function returns `null` if the syntax is not valid', fu
 	];
 
 	for ( i = 0; i < values.length; i++ ) {
-		t.strictEqual( parsePointer( values[ i ] ), null, 'returns null for ' + JSON.stringify( values[ i ] ) );
+		expected = new PatchError( 'INVALID_POINTER', values[ i ], 'each `~` in a pointer must be followed by `0` or `1`' );
+		t.throws( parsePointer.bind( null, values[ i ] ), expected, 'throws for ' + JSON.stringify( values[ i ] ) );
 	}
 	t.end();
 });
 
-tape( 'parsePointer: the function returns `null` if not provided a string', function test( t ) {
+tape( 'parsePointer: the function throws an error if not provided a string', function test( t ) {
+	var expected;
 	var values;
 	var i;
 
+	expected = new PatchError( 'INVALID_POINTER', null, 'pointer must be a string' );
 	values = [
 		5,
 		NaN,
@@ -122,9 +143,9 @@ tape( 'parsePointer: the function returns `null` if not provided a string', func
 	];
 
 	for ( i = 0; i < values.length; i++ ) {
-		t.strictEqual( parsePointer( values[ i ] ), null, 'returns null for value ' + i );
+		t.throws( parsePointer.bind( null, values[ i ] ), expected, 'throws for value ' + i );
 	}
-	t.strictEqual( parsePointer(), null, 'returns null without an argument' );
+	t.throws( parsePointer, expected, 'throws without an argument' );
 	t.end();
 });
 
