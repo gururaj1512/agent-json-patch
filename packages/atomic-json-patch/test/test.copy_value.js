@@ -3,6 +3,7 @@
 // MODULES //
 
 var tape = require( 'tape' );
+var PatchError = require( './../lib/patch_error.js' );
 var copyValue = require( './../lib/copy_value.js' );
 
 
@@ -125,15 +126,33 @@ tape( 'copyValue: the function ignores inherited, hidden and symbol properties, 
 	t.end();
 });
 
-tape( 'copyValue: the function returns `undefined` if a value is not JSON', function test( t ) {
+tape( 'copyValue: the function throws an error for `NaN` and `Infinity`', function test( t ) {
+	var expected;
 	var values;
 	var i;
 
+	expected = new PatchError( 'INVALID_PATCH', null, 'value contains `NaN` or `Infinity`' );
 	values = [
-		void 0,
 		NaN,
 		Infinity,
-		-Infinity,
+		-Infinity
+	];
+
+	for ( i = 0; i < values.length; i++ ) {
+		t.throws( copyValue.bind( null, values[ i ] ), expected, 'throws for ' + values[ i ] );
+		t.throws( copyValue.bind( null, [ 1, [ values[ i ] ] ] ), expected, 'throws for ' + values[ i ] + ' in an array' );
+	}
+	t.end();
+});
+
+tape( 'copyValue: the function throws an error for values which are not JSON', function test( t ) {
+	var expected;
+	var values;
+	var i;
+
+	expected = new PatchError( 'INVALID_PATCH', null, 'value contains something that is not JSON, such as `undefined` or a function' );
+	values = [
+		void 0,
 		BigInt( 1 ),
 		Symbol( 'a' ),
 		function noop() {},
@@ -145,19 +164,19 @@ tape( 'copyValue: the function returns `undefined` if a value is not JSON', func
 	];
 
 	for ( i = 0; i < values.length; i++ ) {
-		t.strictEqual( copyValue( values[ i ] ), void 0, 'returns undefined for value ' + i );
-		t.strictEqual( copyValue( [ 1, [ values[ i ] ] ] ), void 0, 'returns undefined for value ' + i + ' in an array' );
+		t.throws( copyValue.bind( null, values[ i ] ), expected, 'throws for value ' + i );
+		t.throws( copyValue.bind( null, [ 1, [ values[ i ] ] ] ), expected, 'throws for value ' + i + ' in an array' );
 	}
-
 
 	// Start from 1, as an undefined property counts as absent:
 	for ( i = 1; i < values.length; i++ ) {
-		t.strictEqual( copyValue( Object.fromEntries( [ [ 'a', values[ i ] ] ] ) ), void 0, 'returns undefined for value ' + i + ' in an object' );
+		t.throws( copyValue.bind( null, Object.fromEntries( [ [ 'a', values[ i ] ] ] ) ), expected, 'throws for value ' + i + ' in an object' );
 	}
 	t.end();
 });
 
-tape( 'copyValue: the function rejects values which are more than 1,000 levels deep', function test( t ) {
+tape( 'copyValue: the function throws an error for values which are more than 1,000 levels deep', function test( t ) {
+	var expected;
 	var value;
 
 	value = nestArrays( 1000 );
@@ -166,16 +185,14 @@ tape( 'copyValue: the function rejects values which are more than 1,000 levels d
 	value = nestObjects( 1000 );
 	t.strictEqual( JSON.stringify( copyValue( value ) ), JSON.stringify( value ), 'copies 1,000 objects' );
 
-	t.strictEqual( copyValue( nestArrays( 1001 ) ), void 0, 'rejects 1,001 arrays' );
-	t.strictEqual( copyValue( nestObjects( 1001 ) ), void 0, 'rejects 1,001 objects' );
-	t.strictEqual( copyValue( nestArrays( 100000 ) ), void 0, 'does not overflow the call stack' );
-	t.end();
-});
+	expected = new PatchError( 'INVALID_PATCH', null, 'value is more than 1,000 levels deep' );
+	t.throws( copyValue.bind( null, nestArrays( 1001 ) ), expected, 'rejects 1,001 arrays' );
+	t.throws( copyValue.bind( null, nestObjects( 1001 ) ), expected, 'rejects 1,001 objects' );
+	t.throws( copyValue.bind( null, nestArrays( 100000 ) ), expected, 'does not overflow the call stack' );
 
-tape( 'copyValue: the function rejects values which contain themselves', function test( t ) {
-	var value = {};
+	value = {};
 	value.a = [ value ];
 	value.b = [ value ];
-	t.strictEqual( copyValue( value ), void 0, 'returns undefined' );
+	t.throws( copyValue.bind( null, value ), expected, 'rejects a value which contains itself' );
 	t.end();
 });

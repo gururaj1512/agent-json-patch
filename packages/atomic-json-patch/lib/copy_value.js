@@ -2,6 +2,7 @@
 
 // MODULES //
 
+var PatchError = require( './patch_error.js' );
 var isObject = require( './is_object.js' );
 
 
@@ -19,21 +20,16 @@ var MAX_DEPTH = 1000;
 * @private
 * @param {Array} arr - array to copy
 * @param {PositiveInteger} depth - level of the array, counting from 1
-* @returns {(Array|void)} copy, or `undefined` if an item is not JSON
+* @returns {Array} copy
 */
 function copyArray( arr, depth ) {
-	var item;
 	var out;
 	var i;
 
 	out = [];
 
 	for ( i = 0; i < arr.length; i++ ) {
-		item = copy( arr[ i ], depth + 1 );
-		if ( item === void 0 ) {
-			return void 0;
-		}
-		out.push( item );
+		out.push( copy( arr[ i ], depth + 1 ) );
 	}
 	return out;
 }
@@ -44,7 +40,7 @@ function copyArray( arr, depth ) {
 * @private
 * @param {Object} obj - object to copy
 * @param {PositiveInteger} depth - level of the object, counting from 1
-* @returns {(Object|void)} copy, or `undefined` if a property is not JSON
+* @returns {Object} copy
 */
 function copyObject( obj, depth ) {
 	var entries;
@@ -59,14 +55,9 @@ function copyObject( obj, depth ) {
 		value = obj[ keys[ i ] ];
 
 		// An undefined property counts as absent, as in `JSON.stringify`:
-		if ( value === void 0 ) {
-			continue;
+		if ( value !== void 0 ) {
+			entries.push( [ keys[ i ], copy( value, depth + 1 ) ] );
 		}
-		value = copy( value, depth + 1 );
-		if ( value === void 0 ) {
-			return void 0;
-		}
-		entries.push( [ keys[ i ], value ] );
 	}
 
 	// Unlike `out[ key ] = value`, this keeps a `__proto__` key as ordinary data:
@@ -79,17 +70,21 @@ function copyObject( obj, depth ) {
 * @private
 * @param {*} value - value to copy
 * @param {PositiveInteger} depth - level of the value, counting from 1
-* @returns {*} copy, or `undefined` if the value is not JSON
+* @throws {PatchError} must provide a JSON value
+* @returns {*} copy
 */
 function copy( value, depth ) {
 	if ( value === null || typeof value === 'string' || typeof value === 'boolean' ) {
 		return value;
 	}
 	if ( typeof value === 'number' ) {
-		return ( Number.isFinite( value ) ) ? value : void 0;
+		if ( Number.isFinite( value ) ) {
+			return value;
+		}
+		throw new PatchError( 'INVALID_PATCH', null, 'value contains `NaN` or `Infinity`' );
 	}
 	if ( depth > MAX_DEPTH ) {
-		return void 0;
+		throw new PatchError( 'INVALID_PATCH', null, 'value is more than 1,000 levels deep' );
 	}
 	if ( Array.isArray( value ) ) {
 		return copyArray( value, depth );
@@ -97,7 +92,7 @@ function copy( value, depth ) {
 	if ( isObject( value ) ) {
 		return copyObject( value, depth );
 	}
-	return void 0;
+	throw new PatchError( 'INVALID_PATCH', null, 'value contains something that is not JSON, such as `undefined` or a function' );
 }
 
 
@@ -108,20 +103,18 @@ function copy( value, depth ) {
 *
 * ## Notes
 *
-* -   Returns `undefined` if the value is not JSON, as `undefined` is never a JSON value.
-* -   Rejects values with more than 1,000 nested arrays and objects.
+* -   The errors have no path, as this function does not know where the value will be added.
 *
 * @private
 * @param {*} value - value to copy
-* @returns {*} copy, or `undefined` if the value is not JSON
+* @throws {PatchError} numbers must be finite
+* @throws {PatchError} must not have more than 1,000 nested arrays and objects
+* @throws {PatchError} must contain only JSON values
+* @returns {*} copy
 *
 * @example
 * var value = copyValue( [ 1, [ 2 ] ] );
 * // returns [ 1, [ 2 ] ]
-*
-* @example
-* var value = copyValue( [ 1, NaN ] );
-* // returns undefined
 */
 function copyValue( value ) {
 	return copy( value, 1 );
