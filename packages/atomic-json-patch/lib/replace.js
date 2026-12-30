@@ -25,7 +25,7 @@ var add = require( './add.js' );
 * @param {Array<string>} tokens - reference tokens
 * @param {*} value - new value
 * @throws {PatchError} path must exist
-* @returns {Object} new document and the operation which undoes the change
+* @returns {Object} new document and the list of operations which undo the change
 *
 * @example
 * var result = replace( [ 'a', 'b' ], [ '1' ], 'c' );
@@ -33,10 +33,10 @@ var add = require( './add.js' );
 * var document = result.document;
 * // returns [ 'a', 'c' ]
 *
-* var path = result.undo.path;
+* var path = result.undo[ 0 ].path;
 * // returns '/1'
 *
-* var value = result.undo.value;
+* var value = result.undo[ 0 ].value;
 * // returns 'b'
 */
 function replace( document, tokens, value ) {
@@ -66,7 +66,7 @@ function replace( document, tokens, value ) {
 
 	return {
 		'document': copy.document,
-		'undo': undo
+		'undo': [ undo ]
 	};
 }
 

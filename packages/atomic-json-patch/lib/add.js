@@ -92,7 +92,7 @@ function addProperty( obj, tokens, value ) {
 * @param {*} value - value to add
 * @throws {PatchError} parent must exist and be an array or object
 * @throws {PatchError} array position must exist, or be the end of the array
-* @returns {Object} new document and the operation which undoes the change
+* @returns {Object} new document and the list of operations which undo the change
 *
 * @example
 * var result = add( [ 'a', 'c' ], [ '1' ], 'b' );
@@ -100,7 +100,7 @@ function addProperty( obj, tokens, value ) {
 * var document = result.document;
 * // returns [ 'a', 'b', 'c' ]
 *
-* var path = result.undo.path;
+* var path = result.undo[ 0 ].path;
 * // returns '/1'
 */
 function add( document, tokens, value ) {
@@ -109,13 +109,14 @@ function add( document, tokens, value ) {
 
 	// No tokens means the whole document:
 	if ( tokens.length === 0 ) {
+		undo = {
+			'op': 'replace',
+			'path': '',
+			'value': document
+		};
 		return {
 			'document': value,
-			'undo': {
-				'op': 'replace',
-				'path': '',
-				'value': document
-			}
+			'undo': [ undo ]
 		};
 	}
 	copy = copyPath( document, tokens );
@@ -127,7 +128,7 @@ function add( document, tokens, value ) {
 	}
 	return {
 		'document': copy.document,
-		'undo': undo
+		'undo': [ undo ]
 	};
 }
 

@@ -22,11 +22,13 @@ tape( 'replace: the function replaces a property (RFC 6902, A.5)', function test
 			'baz': 'boo',
 			'foo': 'bar'
 		},
-		'undo': {
-			'op': 'replace',
-			'path': '/baz',
-			'value': 'qux'
-		}
+		'undo': [
+			{
+				'op': 'replace',
+				'path': '/baz',
+				'value': 'qux'
+			}
+		]
 	};
 	t.deepEqual( replace( document, [ 'baz' ], 'boo' ), expected, 'returns expected value' );
 	t.end();
@@ -52,7 +54,7 @@ tape( 'replace: the function replaces an array item without moving the others', 
 			'value': values[ i ][ 2 ]
 		};
 		t.deepEqual( result.document, values[ i ][ 1 ], 'replaces the item at ' + values[ i ][ 0 ] );
-		t.deepEqual( result.undo, expected, 'returns expected undo operation' );
+		t.deepEqual( result.undo, [ expected ], 'returns expected undo operation' );
 	}
 	t.end();
 });
@@ -70,7 +72,7 @@ tape( 'replace: the function can change the type of a value', function test( t )
 	};
 	result = replace( document, [ 'a' ], [ 1 ] );
 	t.deepEqual( result.document, expected, 'replaces null with an array' );
-	t.strictEqual( result.undo.value, null, 'keeps null for undo' );
+	t.strictEqual( result.undo[ 0 ].value, null, 'keeps null for undo' );
 
 	expected = {
 		'a': null
@@ -102,11 +104,13 @@ tape( 'replace: the function replaces the whole document if there are no tokens'
 	};
 	expected = {
 		'document': [ 1 ],
-		'undo': {
-			'op': 'replace',
-			'path': '',
-			'value': document
-		}
+		'undo': [
+			{
+				'op': 'replace',
+				'path': '',
+				'value': document
+			}
+		]
 	};
 	t.deepEqual( replace( document, [], [ 1 ] ), expected, 'returns expected value' );
 	t.end();
@@ -135,10 +139,10 @@ tape( 'replace: replacing the value again restores the document', function test(
 
 	for ( i = 0; i < values.length; i++ ) {
 		result = replace( document, values[ i ], 'x' );
-		t.notDeepEqual( result.document, document, 'replaces the value at ' + JSON.stringify( result.undo.path ) );
+		t.notDeepEqual( result.document, document, 'replaces the value at ' + JSON.stringify( result.undo[ 0 ].path ) );
 
-		result = replace( result.document, values[ i ], result.undo.value );
-		t.deepEqual( result.document, document, 'restores the value at ' + JSON.stringify( result.undo.path ) );
+		result = replace( result.document, values[ i ], result.undo[ 0 ].value );
+		t.deepEqual( result.document, document, 'restores the value at ' + JSON.stringify( result.undo[ 0 ].path ) );
 	}
 	t.end();
 });
@@ -149,8 +153,8 @@ tape( 'replace: the function escapes the path of the undo operation', function t
 			'm~n': [ 1 ]
 		}
 	};
-	t.strictEqual( replace( document, [ 'a/b', 'm~n', '0' ], 2 ).undo.path, '/a~1b/m~0n/0', 'array item' );
-	t.strictEqual( replace( document, [ 'a/b', 'm~n' ], 2 ).undo.path, '/a~1b/m~0n', 'property' );
+	t.strictEqual( replace( document, [ 'a/b', 'm~n', '0' ], 2 ).undo[ 0 ].path, '/a~1b/m~0n/0', 'array item' );
+	t.strictEqual( replace( document, [ 'a/b', 'm~n' ], 2 ).undo[ 0 ].path, '/a~1b/m~0n', 'property' );
 	t.end();
 });
 

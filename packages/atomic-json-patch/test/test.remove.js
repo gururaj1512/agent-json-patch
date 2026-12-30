@@ -22,11 +22,13 @@ tape( 'remove: the function removes a property (RFC 6902, A.3)', function test( 
 		'document': {
 			'foo': 'bar'
 		},
-		'undo': {
-			'op': 'add',
-			'path': '/baz',
-			'value': 'qux'
-		}
+		'undo': [
+			{
+				'op': 'add',
+				'path': '/baz',
+				'value': 'qux'
+			}
+		]
 	};
 	t.deepEqual( remove( document, [ 'baz' ] ), expected, 'returns expected value' );
 	t.end();
@@ -52,7 +54,7 @@ tape( 'remove: the function removes an array item (RFC 6902, A.4)', function tes
 			'value': values[ i ][ 2 ]
 		};
 		t.deepEqual( result.document, values[ i ][ 1 ], 'removes the item at ' + values[ i ][ 0 ] );
-		t.deepEqual( result.undo, expected, 'adds the item again to undo it' );
+		t.deepEqual( result.undo, [ expected ], 'adds the item again to undo it' );
 	}
 	t.end();
 });
@@ -75,7 +77,7 @@ tape( 'remove: the function removes a `null` value', function test( t ) {
 	};
 	result = remove( document, [ 'a' ] );
 	t.deepEqual( result.document, {}, 'returns expected document' );
-	t.strictEqual( result.undo.value, null, 'keeps the value for undo' );
+	t.strictEqual( result.undo[ 0 ].value, null, 'keeps the value for undo' );
 	t.end();
 });
 
@@ -107,7 +109,7 @@ tape( 'remove: adding the value again restores the document', function test( t )
 		result = remove( document, values[ i ] );
 		t.notDeepEqual( result.document, document, 'removes /' + values[ i ].join( '/' ) );
 
-		result = add( result.document, values[ i ], result.undo.value );
+		result = add( result.document, values[ i ], result.undo[ 0 ].value );
 		t.deepEqual( result.document, document, 'restores /' + values[ i ].join( '/' ) );
 	}
 	t.end();
@@ -119,8 +121,8 @@ tape( 'remove: the function escapes the path of the undo operation', function te
 			'm~n': [ 1 ]
 		}
 	};
-	t.strictEqual( remove( document, [ 'a/b', 'm~n', '0' ] ).undo.path, '/a~1b/m~0n/0', 'array item' );
-	t.strictEqual( remove( document, [ 'a/b', 'm~n' ] ).undo.path, '/a~1b/m~0n', 'property' );
+	t.strictEqual( remove( document, [ 'a/b', 'm~n', '0' ] ).undo[ 0 ].path, '/a~1b/m~0n/0', 'array item' );
+	t.strictEqual( remove( document, [ 'a/b', 'm~n' ] ).undo[ 0 ].path, '/a~1b/m~0n', 'property' );
 	t.end();
 });
 

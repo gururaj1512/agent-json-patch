@@ -23,7 +23,7 @@ var hasToken = require( './has_token.js' );
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens, with at least one token
 * @throws {PatchError} path must exist
-* @returns {Object} new document and the operation which undoes the change
+* @returns {Object} new document and the list of operations which undo the change
 *
 * @example
 * var result = remove( [ 'a', 'b', 'c' ], [ '1' ] );
@@ -31,17 +31,17 @@ var hasToken = require( './has_token.js' );
 * var document = result.document;
 * // returns [ 'a', 'c' ]
 *
-* var path = result.undo.path;
+* var path = result.undo[ 0 ].path;
 * // returns '/1'
 *
-* var value = result.undo.value;
+* var value = result.undo[ 0 ].value;
 * // returns 'b'
 */
 function remove( document, tokens ) {
 	var parent;
 	var token;
-	var value;
 	var copy;
+	var undo;
 
 	copy = copyPath( document, tokens );
 	parent = copy.parent;
@@ -50,7 +50,11 @@ function remove( document, tokens ) {
 	if ( !hasToken( parent, token ) ) {
 		throw notFoundError( parent, tokens, tokens.length - 1 );
 	}
-	value = parent[ token ];
+	undo = {
+		'op': 'add',
+		'path': formatPointer( tokens ),
+		'value': parent[ token ]
+	};
 
 	if ( Array.isArray( parent ) ) {
 		// Unlike `delete`, this does not leave a hole in the array:
@@ -60,11 +64,7 @@ function remove( document, tokens ) {
 	}
 	return {
 		'document': copy.document,
-		'undo': {
-			'op': 'add',
-			'path': formatPointer( tokens ),
-			'value': value
-		}
+		'undo': [ undo ]
 	};
 }
 

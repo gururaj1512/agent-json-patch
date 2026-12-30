@@ -21,10 +21,12 @@ tape( 'add: the function adds a property (RFC 6902, A.1)', function test( t ) {
 			'foo': 'bar',
 			'baz': 'qux'
 		},
-		'undo': {
-			'op': 'remove',
-			'path': '/baz'
-		}
+		'undo': [
+			{
+				'op': 'remove',
+				'path': '/baz'
+			}
+		]
 	};
 	t.deepEqual( add( document, [ 'baz' ], 'qux' ), expected, 'returns expected value' );
 	t.end();
@@ -41,11 +43,13 @@ tape( 'add: the function replaces an existing property (RFC 6902, section 4.1)',
 		'document': {
 			'foo': 'baz'
 		},
-		'undo': {
-			'op': 'replace',
-			'path': '/foo',
-			'value': [ 'bar' ]
-		}
+		'undo': [
+			{
+				'op': 'replace',
+				'path': '/foo',
+				'value': [ 'bar' ]
+			}
+		]
 	};
 	t.deepEqual( add( document, [ 'foo' ], 'baz' ), expected, 'returns expected value' );
 	t.end();
@@ -78,13 +82,13 @@ tape( 'add: the function undoes a `null` property with `replace`, and an undefin
 		'path': '/a',
 		'value': null
 	};
-	t.deepEqual( add( document, [ 'a' ], 1 ).undo, expected, 'null property' );
+	t.deepEqual( add( document, [ 'a' ], 1 ).undo, [ expected ], 'null property' );
 
 	expected = {
 		'op': 'remove',
 		'path': '/b'
 	};
-	t.deepEqual( add( document, [ 'b' ], 1 ).undo, expected, 'undefined property' );
+	t.deepEqual( add( document, [ 'b' ], 1 ).undo, [ expected ], 'undefined property' );
 	t.end();
 });
 
@@ -108,7 +112,7 @@ tape( 'add: the function inserts an array item (RFC 6902, A.2)', function test( 
 			'path': values[ i ][ 2 ]
 		};
 		t.deepEqual( result.document, values[ i ][ 1 ], 'inserts at ' + values[ i ][ 0 ] );
-		t.deepEqual( result.undo, expected, 'removes ' + values[ i ][ 2 ] + ' to undo it' );
+		t.deepEqual( result.undo, [ expected ], 'removes ' + values[ i ][ 2 ] + ' to undo it' );
 	}
 	t.end();
 });
@@ -158,11 +162,13 @@ tape( 'add: the function replaces the whole document if there are no tokens', fu
 	};
 	expected = {
 		'document': 5,
-		'undo': {
-			'op': 'replace',
-			'path': '',
-			'value': document
-		}
+		'undo': [
+			{
+				'op': 'replace',
+				'path': '',
+				'value': document
+			}
+		]
 	};
 	t.deepEqual( add( document, [], 5 ), expected, 'returns expected value' );
 	t.end();
@@ -174,9 +180,9 @@ tape( 'add: the function escapes the path of the undo operation', function test(
 			'm~n': []
 		}
 	};
-	t.strictEqual( add( document, [ 'a/b', 'm~n', '-' ], 1 ).undo.path, '/a~1b/m~0n/0', 'array item' );
-	t.strictEqual( add( document, [ 'a/b', '~1' ], 1 ).undo.path, '/a~1b/~01', 'new property' );
-	t.strictEqual( add( document, [ 'a/b', 'm~n' ], 1 ).undo.path, '/a~1b/m~0n', 'existing property' );
+	t.strictEqual( add( document, [ 'a/b', 'm~n', '-' ], 1 ).undo[ 0 ].path, '/a~1b/m~0n/0', 'array item' );
+	t.strictEqual( add( document, [ 'a/b', '~1' ], 1 ).undo[ 0 ].path, '/a~1b/~01', 'new property' );
+	t.strictEqual( add( document, [ 'a/b', 'm~n' ], 1 ).undo[ 0 ].path, '/a~1b/m~0n', 'existing property' );
 	t.end();
 });
 
