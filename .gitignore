@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Packages made by `npm pack`
+*.tgz
+
+# Logs
+*.log
+
+# Caches and test coverage
+.eslintcache
+*.tsbuildinfo
+coverage/
+
+# Temporary files
+tmp/
+*~
+*.swp
+
+# Private settings
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+._*
+Thumbs.db
+
+# Editor settings
+.cursor/
+.idea/
+.vscode/

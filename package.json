@@ -1,0 +1,16 @@
+{
+  "name": "agent-json-patch-workspace",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm run lint && npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.2",
+    "eslint": "^10.17.0"
+  }
+}

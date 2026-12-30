@@ -1,0 +1,36 @@
+{
+  "name": "atomic-json-patch",
+  "version": "0.0.0",
+  "description": "Apply a JSON Patch (RFC 6902) completely or not at all, and get a patch that undoes it.",
+  "license": "MIT",
+  "keywords": [
+    "json",
+    "json-patch",
+    "json-pointer",
+    "rfc6902",
+    "rfc6901",
+    "patch",
+    "atomic",
+    "immutable",
+    "undo"
+  ],
+  "main": "./lib/index.js",
+  "types": "./docs/types/index.d.ts",
+  "files": [
+    "docs/types/index.d.ts",
+    "lib"
+  ],
+  "scripts": {
+    "examples": "node ./examples/index.js",
+    "test": "npm run test:unit && npm run test:types",
+    "test:types": "tsc --project ./docs/types",
+    "test:unit": "tape \"test/*\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "tape": "^5.12.0",
+    "typescript": "^7.1.2"
+  }
+}
