@@ -330,7 +330,6 @@ Every rule of RFC 6901 and RFC 6902 that can be checked on parsed JSON has a tes
 | --- | --- |
 | [`fast-json-patch`](https://www.npmjs.com/package/fast-json-patch) or [`rfc6902`](https://www.npmjs.com/package/rfc6902) | To create a patch from two documents |
 | [`immutable-json-patch`](https://www.npmjs.com/package/immutable-json-patch) | Another library that keeps your document unchanged and creates undo patches |
-| [`agent-json-patch`](../agent-json-patch) | Permissions, stable array IDs and validation for patches written by AI agents |
 
 ## License
 
