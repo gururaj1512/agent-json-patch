@@ -319,4 +319,4 @@ Every rule of RFC 6901 and RFC 6902 that can be checked on parsed JSON has a tes
 
 ## License
 
-MIT
+[MIT](LICENSE)

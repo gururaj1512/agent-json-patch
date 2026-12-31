@@ -3,6 +3,14 @@
   "version": "0.0.0",
   "description": "Apply a JSON Patch (RFC 6902) completely or not at all, and get a patch that undoes it.",
   "license": "MIT",
+  "author": "Gururaj Gurram",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gururaj1512/agent-json-patch.git",
+    "directory": "packages/atomic-json-patch"
+  },
+  "homepage": "https://github.com/gururaj1512/agent-json-patch/tree/main/packages/atomic-json-patch#readme",
+  "bugs": "https://github.com/gururaj1512/agent-json-patch/issues",
   "keywords": [
     "json",
     "json-patch",
