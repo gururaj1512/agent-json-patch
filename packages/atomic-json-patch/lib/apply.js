@@ -4,8 +4,8 @@
 
 var parseOperation = require( './parse_operation.js' );
 var PatchError = require( './patch_error.js' );
+var isDocument = require( './is_document.js' );
 var testValue = require( './test_value.js' );
-var isObject = require( './is_object.js' );
 var replace = require( './replace.js' );
 var remove = require( './remove.js' );
 var copy = require( './copy.js' );
@@ -14,28 +14,6 @@ var add = require( './add.js' );
 
 
 // FUNCTIONS //
-
-/**
-* Tests if a value can be a JSON document.
-*
-* ## Notes
-*
-* -   Does not search inside arrays and objects, as this would be slow for a large document.
-*
-* @private
-* @param {*} value - value to test
-* @returns {boolean} boolean indicating if a value can be a JSON document
-*/
-function isDocument( value ) {
-	return (
-		value === null ||
-		typeof value === 'string' ||
-		typeof value === 'boolean' ||
-		Number.isFinite( value ) ||
-		Array.isArray( value ) ||
-		isObject( value )
-	);
-}
 
 /**
 * Applies one operation.

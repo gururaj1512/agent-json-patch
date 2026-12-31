@@ -2,7 +2,7 @@
 
 // MODULES //
 
-var getValue = require( './get_value.js' );
+var findValue = require( './find_value.js' );
 var isEqual = require( './is_equal.js' );
 var remove = require( './remove.js' );
 var add = require( './add.js' );
@@ -46,7 +46,7 @@ function move( document, from, to ) {
 	var added;
 	var value;
 
-	value = getValue( document, from );
+	value = findValue( document, from );
 
 	if ( isEqual( from, to ) ) {
 		return {

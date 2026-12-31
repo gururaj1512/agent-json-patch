@@ -2,6 +2,7 @@
 
 // MODULES //
 
+var hasForbiddenKey = require( './has_forbidden_key.js' );
 var formatPointer = require( './format_pointer.js' );
 var parsePointer = require( './parse_pointer.js' );
 var PatchError = require( './patch_error.js' );
@@ -14,9 +15,6 @@ var isEqual = require( './is_equal.js' );
 // VARIABLES //
 
 var OPERATIONS = [ 'add', 'remove', 'replace', 'move', 'copy', 'test' ];
-
-// Keys which could give access to the prototype of an object:
-var FORBIDDEN_KEYS = [ '__proto__', 'constructor', 'prototype' ];
 
 
 // FUNCTIONS //
@@ -50,7 +48,6 @@ function getField( operation, name ) {
 function parseField( operation, name ) {
 	var pointer;
 	var tokens;
-	var i;
 
 	pointer = getField( operation, name );
 
@@ -60,10 +57,8 @@ function parseField( operation, name ) {
 	}
 	tokens = parsePointer( pointer );
 
-	for ( i = 0; i < tokens.length; i++ ) {
-		if ( FORBIDDEN_KEYS.includes( tokens[ i ] ) ) {
-			throw new PatchError( 'INVALID_PATCH', pointer, 'path must not contain `__proto__`, `constructor` or `prototype`' );
-		}
+	if ( hasForbiddenKey( tokens ) ) {
+		throw new PatchError( 'INVALID_PATCH', pointer, 'path must not contain `__proto__`, `constructor` or `prototype`' );
 	}
 	return tokens;
 }

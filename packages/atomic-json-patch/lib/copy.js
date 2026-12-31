@@ -2,7 +2,7 @@
 
 // MODULES //
 
-var getValue = require( './get_value.js' );
+var findValue = require( './find_value.js' );
 var add = require( './add.js' );
 
 
@@ -35,7 +35,7 @@ var add = require( './add.js' );
 * // returns '/2'
 */
 function copy( document, from, to ) {
-	return add( document, to, getValue( document, from ) );
+	return add( document, to, findValue( document, from ) );
 }
 
 

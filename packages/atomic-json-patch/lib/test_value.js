@@ -4,7 +4,7 @@
 
 var formatPointer = require( './format_pointer.js' );
 var PatchError = require( './patch_error.js' );
-var getValue = require( './get_value.js' );
+var findValue = require( './find_value.js' );
 var isEqual = require( './is_equal.js' );
 
 
@@ -36,7 +36,7 @@ var isEqual = require( './is_equal.js' );
 * // returns []
 */
 function testValue( document, tokens, value ) {
-	if ( !isEqual( getValue( document, tokens ), value ) ) {
+	if ( !isEqual( findValue( document, tokens ), value ) ) {
 		throw new PatchError( 'TEST_FAILED', formatPointer( tokens ), 'value is not equal to the expected value' );
 	}
 	return {
