@@ -224,8 +224,12 @@ tape( 'parseOperation: the function throws an error if `path` or `from` is not a
 	t.throws( parseOperation.bind( null, operation ), expected, 'from' );
 
 	operation.from = null;
-	expected = new PatchError( 'INVALID_POINTER', null, 'pointer must be a string' );
-	t.throws( parseOperation.bind( null, operation ), expected, 'not a string' );
+	expected = new PatchError( 'INVALID_POINTER', null, '`from` must be a string' );
+	t.throws( parseOperation.bind( null, operation ), expected, '`from` is not a string' );
+
+	operation.path = [ 'a' ];
+	expected = new PatchError( 'INVALID_POINTER', null, '`path` must be a string' );
+	t.throws( parseOperation.bind( null, operation ), expected, '`path` is not a string' );
 	t.end();
 });
 

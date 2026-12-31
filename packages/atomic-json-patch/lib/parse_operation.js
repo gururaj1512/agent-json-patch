@@ -38,18 +38,26 @@ function getField( operation, name ) {
 }
 
 /**
-* Splits a pointer into reference tokens which are safe to use as keys.
+* Splits the pointer in a field into reference tokens which are safe to use as keys.
 *
 * @private
-* @param {*} pointer - JSON Pointer
-* @throws {PatchError} must provide a valid JSON Pointer
-* @throws {PatchError} must not contain a forbidden key
+* @param {Object} operation - operation
+* @param {string} name - field name
+* @throws {PatchError} field must be a valid JSON Pointer
+* @throws {PatchError} pointer must not contain a forbidden key
 * @returns {Array<string>} reference tokens
 */
-function parseSafePointer( pointer ) {
+function parseField( operation, name ) {
+	var pointer;
 	var tokens;
 	var i;
 
+	pointer = getField( operation, name );
+
+	// `parsePointer` checks this too, but its message cannot say which field is wrong:
+	if ( typeof pointer !== 'string' ) {
+		throw new PatchError( 'INVALID_POINTER', null, '`' + name + '` must be a string' );
+	}
 	tokens = parsePointer( pointer );
 
 	for ( i = 0; i < tokens.length; i++ ) {
@@ -116,13 +124,13 @@ function parseOperation( operation ) {
 	if ( !OPERATIONS.includes( op ) ) {
 		throw new PatchError( 'INVALID_PATCH', null, '`op` must be `add`, `remove`, `replace`, `move`, `copy` or `test`' );
 	}
-	path = parseSafePointer( getField( operation, 'path' ) );
+	path = parseField( operation, 'path' );
 
 	if ( op === 'remove' && path.length === 0 ) {
 		throw new PatchError( 'INVALID_PATCH', '', 'the whole document cannot be removed' );
 	}
 	if ( op === 'move' || op === 'copy' ) {
-		from = parseSafePointer( getField( operation, 'from' ) );
+		from = parseField( operation, 'from' );
 	}
 	if ( op === 'move' && isInside( path, from ) ) {
 		throw new PatchError( 'INVALID_PATCH', formatPointer( path ), 'a value cannot be moved into itself' );
