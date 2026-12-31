@@ -9,7 +9,18 @@ var main = require( 'atomic-json-patch' );
 // TESTS //
 
 tape( 'require: the package exports only its public functions', function test( t ) {
-	t.deepEqual( Object.keys( main ).sort(), [ 'formatPointer', 'parsePointer' ], 'exports expected names' );
+	t.deepEqual( Object.keys( main ).sort(), [ 'apply', 'formatPointer', 'parsePointer' ], 'exports expected names' );
+	t.end();
+});
+
+tape( 'require: the package applies a patch', function test( t ) {
+	var patch = [
+		{
+			'op': 'remove',
+			'path': '/0'
+		}
+	];
+	t.deepEqual( main.apply( [ 'a', 'b' ], patch ).document, [ 'b' ], 'returns expected document' );
 	t.end();
 });
 

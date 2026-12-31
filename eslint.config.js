@@ -7,7 +7,10 @@ var stylistic = require( '@stylistic/eslint-plugin' );
 
 // VARIABLES //
 
-// Matches each JavaScript and TypeScript code block in a README:
+/*
+    Matches each `js` and `ts` code block in a README.
+    Blocks with type annotations are marked `typescript` instead, as ESLint cannot read them.
+*/
 var RE_CODE_BLOCK = /^```(?:js|ts)\n([\s\S]*?)^```$/gm;
 
 // How code looks, in every file:
