@@ -21,6 +21,7 @@
     "lib"
   ],
   "scripts": {
+    "benchmark": "node ./benchmark/benchmark.js",
     "examples": "node ./examples/index.js",
     "test": "npm run test:unit && npm run test:types",
     "test:types": "tsc --project ./docs/types",
