@@ -67,7 +67,7 @@ export type Patch = ReadonlyArray<Operation>;
 export type ErrorCode = 'INVALID_DOCUMENT' | 'INVALID_PATCH' | 'INVALID_POINTER' | 'NOT_FOUND' | 'TEST_FAILED';
 
 /**
-* Error thrown by `formatPointer` and `parsePointer`, and by `apply` if the document is not JSON.
+* Error thrown by `formatPointer`, `getValue` and `parsePointer`, and by `apply` if the document is not JSON.
 */
 export interface PatchError extends Error {
 	/**
@@ -184,6 +184,26 @@ export function apply( document: unknown, patch: Patch ): ApplyResult;
 * // returns '/a~1b/0'
 */
 export function formatPointer( tokens: ReadonlyArray<string> ): string;
+
+/**
+* Returns the value at a JSON Pointer.
+*
+* ## Notes
+*
+* -   Returns the value itself, not a copy.
+*
+* @param document - JSON document
+* @param pointer - JSON Pointer
+* @throws {PatchError} first argument must be a JSON value
+* @throws {PatchError} second argument must be a valid JSON Pointer without forbidden keys
+* @throws {PatchError} path must exist
+* @returns value
+*
+* @example
+* var value = getValue( [ 'a', 'b' ], '/1' );
+* // returns 'b'
+*/
+export function getValue( document: unknown, pointer: string ): unknown;
 
 /**
 * Splits a JSON Pointer into reference tokens.

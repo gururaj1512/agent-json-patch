@@ -1,4 +1,4 @@
-import { apply, formatPointer, parsePointer } from './index';
+import { apply, formatPointer, getValue, parsePointer } from './index';
 import type { ApplyResult, ErrorCode, Patch, PatchError } from './index';
 
 
@@ -117,6 +117,27 @@ import type { ApplyResult, ErrorCode, Patch, PatchError } from './index';
 	formatPointer( [ 'a', 0 ] );
 	// @ts-expect-error
 	formatPointer( null );
+}
+
+// `getValue` returns a value whose type is not known...
+{
+	const value: unknown = getValue( [ 'a' ], '/0' );
+	getValue( null, '' );
+
+	// @ts-expect-error
+	value.length;
+}
+
+// The compiler reports an error if `getValue` is not given a document and a string...
+{
+	// @ts-expect-error
+	getValue();
+	// @ts-expect-error
+	getValue( {} );
+	// @ts-expect-error
+	getValue( {}, [ 'a' ] );
+	// @ts-expect-error
+	getValue( {}, null );
 }
 
 // `parsePointer` returns an array of strings...

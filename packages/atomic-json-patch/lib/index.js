@@ -20,6 +20,12 @@
 * // returns [ 'b' ]
 *
 * @example
+* var getValue = require( 'atomic-json-patch' ).getValue;
+*
+* var value = getValue( [ 'a', 'b' ], '/1' );
+* // returns 'b'
+*
+* @example
 * var parsePointer = require( 'atomic-json-patch' ).parsePointer;
 *
 * var tokens = parsePointer( '/a~1b/0' );
@@ -36,6 +42,7 @@
 
 var formatPointer = require( './format_pointer.js' );
 var parsePointer = require( './parse_pointer.js' );
+var getValue = require( './get_value.js' );
 var apply = require( './apply.js' );
 
 
@@ -45,5 +52,6 @@ var apply = require( './apply.js' );
 module.exports = {
 	'apply': apply,
 	'formatPointer': formatPointer,
+	'getValue': getValue,
 	'parsePointer': parsePointer
 };

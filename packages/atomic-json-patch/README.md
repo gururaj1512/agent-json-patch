@@ -10,8 +10,6 @@ A small [JSON Patch (RFC 6902)](https://www.rfc-editor.org/rfc/rfc6902) library 
 - **Clear errors:** A failed patch returns a code, a position, a path and a message.
 - **Small:** It has no dependencies.
 
-> **Status: in development.** It is not on npm yet, and the planned `0.1.0` API below may still change.
-
 [Install](#install) · [Quick start](#quick-start) · [API](#api) · [TypeScript](#typescript) · [Good to know](#good-to-know) · [RFC rules](#rfc-rules) · [Alternatives](#alternatives)
 
 ## Install
@@ -130,6 +128,7 @@ console.log( failed );
 | Function | What it does |
 | --- | --- |
 | `apply( document, patch )` | Applies a patch, and returns the new document and an undo patch |
+| `getValue( document, pointer )` | Returns the value at a path |
 | `parsePointer( pointer )` | Splits a path into its parts |
 | `formatPointer( tokens )` | Joins the parts of a path |
 
@@ -190,10 +189,26 @@ The whole patch is checked first. Then the operations run in order. The result a
 | Code | Meaning |
 | --- | --- |
 | `INVALID_PATCH` | The patch is malformed, uses a forbidden key in a path, moves a value into itself, or removes the whole document |
-| `INVALID_POINTER` | A `path` or `from` is not a valid JSON Pointer |
+| `INVALID_POINTER` | A path is not a valid JSON Pointer, or has a forbidden key in `getValue` |
 | `NOT_FOUND` | The path does not exist, or an array position is out of range |
 | `TEST_FAILED` | A `test` operation did not match |
-| `INVALID_DOCUMENT` | The document is not a JSON value. This error is thrown, not returned |
+| `INVALID_DOCUMENT` | The document is not a JSON value. This error is always thrown |
+
+### `getValue( document, pointer )`
+
+Returns the value at a path:
+
+```js
+const { getValue } = require( 'atomic-json-patch' );
+
+const cart = {
+    'items': [ 'milk', 'eggs' ]
+};
+const item = getValue( cart, '/items/1' );
+// returns 'eggs'
+```
+
+It returns the value itself, not a copy. If the path does not exist, it throws a [`PatchError`](#patcherror) instead of returning `undefined`.
 
 ### `parsePointer( pointer )`
 
@@ -206,7 +221,7 @@ const tokens = parsePointer( '/a~1b/0' );
 // returns [ 'a/b', '0' ]
 ```
 
-It checks only the syntax, so it accepts keys that `apply` rejects, such as `/__proto__`.
+It checks only the syntax, so it accepts keys that `apply` and `getValue` reject, such as `/__proto__`.
 
 ### `formatPointer( tokens )`
 
@@ -221,7 +236,7 @@ const pointer = formatPointer( [ 'a/b', '0' ] );
 
 ### `PatchError`
 
-`parsePointer` and `formatPointer` throw a `PatchError` for wrong input. It has the same `code`, `path` and `message` fields as a returned error:
+`getValue`, `parsePointer` and `formatPointer` throw a `PatchError`. It has the same `code`, `path` and `message` fields as a returned error:
 
 ```js
 try {

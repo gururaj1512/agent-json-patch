@@ -2,6 +2,7 @@
 
 var formatPointer = require( './../lib' ).formatPointer;
 var parsePointer = require( './../lib' ).parsePointer;
+var getValue = require( './../lib' ).getValue;
 var apply = require( './../lib' ).apply;
 
 var document = {
@@ -24,6 +25,10 @@ var patch = [
 var result = apply( document, patch );
 console.log( result.document );
 // => { title: 'Sales chart', tags: [ 'sales' ] }
+
+// Read one value:
+console.log( getValue( result.document, '/tags/0' ) );
+// => sales
 
 // Undo it:
 console.log( apply( result.document, result.undo ).document );

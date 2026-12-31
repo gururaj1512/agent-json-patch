@@ -10,6 +10,7 @@
 var tape = require( 'tape' );
 var formatPointer = require( './../lib' ).formatPointer;
 var parsePointer = require( './../lib' ).parsePointer;
+var getValue = require( './../lib' ).getValue;
 var apply = require( './../lib' ).apply;
 
 
@@ -144,6 +145,7 @@ tape( 'RFC 6901, section 5: every example pointer refers to the expected value',
 	for ( i = 0; i < pointers.length; i++ ) {
 		patch = '[{"op":"test","path":' + JSON.stringify( pointers[ i ] ) + ',"value":' + expected[ i ] + '}]';
 		passes( t, POINTER_DOCUMENT, patch, POINTER_DOCUMENT, 'finds ' + JSON.stringify( pointers[ i ] ) );
+		t.deepEqual( getValue( JSON.parse( POINTER_DOCUMENT ), pointers[ i ] ), JSON.parse( expected[ i ] ), 'reads ' + JSON.stringify( pointers[ i ] ) );
 	}
 	t.end();
 });
