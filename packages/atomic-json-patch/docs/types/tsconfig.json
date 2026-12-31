@@ -8,6 +8,7 @@
     "types": []
   },
   "files": [
+    "readme.ts",
     "test.ts"
   ]
 }
