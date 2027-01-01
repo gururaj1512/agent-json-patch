@@ -28,6 +28,7 @@ tape( 'getChild: the function returns `undefined` if there is no such value', fu
 	for ( i = 0; i < values.length; i++ ) {
 		t.strictEqual( getChild( values[ i ], '0' ), void 0, 'value ' + i );
 	}
+	t.strictEqual( getChild( [ 'a' ], 'length' ), void 0, 'length of an array' );
 	t.strictEqual( getChild( {}, 'toString' ), void 0, 'inherited property' );
 	t.strictEqual( getChild( {}, '__proto__' ), void 0, 'prototype' );
 	t.end();

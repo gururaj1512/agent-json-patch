@@ -18,7 +18,8 @@
 * // returns undefined
 */
 function getChild( container, token ) {
-	if ( typeof container === 'object' && container !== null && Object.hasOwn( container, token ) ) {
+	// Unlike `Object.hasOwn`, this is false for the `length` of an array, which is not JSON data:
+	if ( typeof container === 'object' && container !== null && Object.prototype.propertyIsEnumerable.call( container, token ) ) {
 		return container[ token ];
 	}
 }

@@ -13,6 +13,7 @@ var engine = require( 'atomic-json-patch' );
 // EXPORTS //
 
 module.exports = {
+	'apply': engine.apply,
 	'formatPointer': engine.formatPointer,
 	'parsePointer': engine.parsePointer
 };

@@ -22,7 +22,8 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 		'write': [ '/cart/items/*/qty' ],
 		'arrayKeys': {
 			'/cart/items': 'id'
-		}
+		},
+		'maxCopiedValues': 0
 	});
 	expected = {
 		'read': [ [ 'title' ], [ 'cart', '**' ] ],
@@ -32,7 +33,8 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 				'pattern': [ 'cart', 'items' ],
 				'field': 'id'
 			}
-		]
+		],
+		'maxCopiedValues': 0
 	};
 	t.deepEqual( actual, expected, 'returns expected value' );
 	t.end();
@@ -42,7 +44,8 @@ tape( 'parseOptions: a missing option allows nothing', function test( t ) {
 	var expected = {
 		'read': [],
 		'write': [],
-		'lists': []
+		'lists': [],
+		'maxCopiedValues': 10000
 	};
 	t.deepEqual( parseOptions( {} ), expected, 'no options' );
 	t.deepEqual( parseOptions({
@@ -104,6 +107,23 @@ tape( 'parseOptions: the function throws an error if `read` or `write` is not an
 			'name': 'TypeError',
 			'message': 'invalid option. `write` must be an array of paths.'
 		}, 'throws for `write` with value ' + i );
+	}
+	t.end();
+});
+
+tape( 'parseOptions: the function throws an error if `maxCopiedValues` is not a nonnegative integer', function test( t ) {
+	var values;
+	var i;
+
+	values = [ '5', -1, 1.5, NaN, Infinity, null, [], true ];
+
+	for ( i = 0; i < values.length; i++ ) {
+		t.throws( parseOptions.bind( null, {
+			'maxCopiedValues': values[ i ]
+		}), {
+			'name': 'TypeError',
+			'message': 'invalid option. `maxCopiedValues` must be a nonnegative integer.'
+		}, 'throws for ' + String( values[ i ] ) );
 	}
 	t.end();
 });
