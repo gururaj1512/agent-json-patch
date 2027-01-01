@@ -3,9 +3,10 @@
 // MODULES //
 
 var format = require( 'util' ).format;
-var apply = require( 'atomic-json-patch' ).apply;
 var tape = require( 'tape' );
 var fs = require( 'fs' );
+var formatErrors = require( 'agent-json-patch' ).formatErrors;
+var createView = require( 'agent-json-patch' ).createView;
 var safeApply = require( 'agent-json-patch' ).safeApply;
 
 
@@ -16,8 +17,8 @@ var README = fs.readFileSync( require.resolve( './../README.md' ), 'utf8' );
 // Matches each JavaScript code block:
 var RE_CODE_BLOCK = /^```js\n([\s\S]*?)^```$/gm;
 
-// Matches the first block of plain text:
-var RE_TEXT_BLOCK = /^```text\n([\s\S]*?)\n```$/m;
+// Matches the line break before a heading of level 2 or 3:
+var RE_HEADING = /\n(?=###? )/;
 
 // Matches the TypeScript code block:
 var RE_TYPESCRIPT = /^```typescript\n([\s\S]*?)^```$/m;
@@ -33,14 +34,18 @@ var RE_PRINTED_TEXT = /console\.log\( (.*) \);\n\s*\/\/ => (.*)/g;
 var RE_ASSIGNED = /const (\w+) = .*\n\/\* returns\n([\s\S]*?)\*\//g;
 
 // Every section with JavaScript code. The tests below must run each one:
-var SECTIONS = [
-	'Quick start',
-	'Lists with IDs',
-	'Validation',
-	'Let the model fix its mistakes',
-	'Undo',
-	'Version check',
-	'API'
+var QUICK_START = [
+	'### 1. Say what the model may do',
+	'### 2. Show the model its view',
+	'### 3. Apply the patch of the model',
+	'### 4. Tell the model what was wrong'
+];
+var GUIDE = [
+	'### Lists with IDs',
+	'### Your own rules',
+	'### Let the model try again',
+	'### Version check',
+	'### Undo'
 ];
 
 
@@ -62,7 +67,7 @@ function item( id, qty ) {
 }
 
 /**
-* Creates the state which the first examples use.
+* Returns the state which the examples use.
 *
 * @private
 * @returns {Object} state
@@ -70,7 +75,7 @@ function item( id, qty ) {
 function createState() {
 	return {
 		'cart': {
-			'items': [ item( 'milk', 1 ), item( 'bread', 2 ), item( 'eggs', 6 ), item( 'rice', 1 ) ]
+			'items': [ item( 'milk', 1 ), item( 'bread', 2 ), item( 'eggs', 6 ) ]
 		},
 		'user': {
 			'role': 'customer'
@@ -82,11 +87,15 @@ function createState() {
 * Returns a section of the README.
 *
 * @private
-* @param {string} heading - heading of the section
-* @returns {string} text from this heading to the next one of the same level
+* @param {string} heading - heading of the section, such as `### Undo`
+* @returns {string} text from this heading to the next one
 */
 function getSection( heading ) {
-	return README.split( '\n## ' + heading + '\n' )[ 1 ].split( '\n## ' )[ 0 ];
+	return README.split( RE_HEADING ).find( isSection );
+
+	function isSection( section ) {
+		return section.startsWith( heading + '\n' );
+	}
 }
 
 /**
@@ -198,7 +207,18 @@ function runCode( t, code, globals, result ) {
 }
 
 /**
-* Runs the code of a section of the README.
+* Runs the quick start, as later sections use its variables.
+*
+* @private
+* @param {Object} t - test object
+* @returns {Object} variables of the quick start, which the guide uses
+*/
+function runQuickStart( t ) {
+	return runCode( t, QUICK_START.map( getCode ).join( '\n' ), {}, '{ createView, formatErrors, safeApply, state, policy, patch, result, rejected }' );
+}
+
+/**
+* Runs the code of a section of the guide.
 *
 * @private
 * @param {Object} t - test object
@@ -211,39 +231,12 @@ function runSection( t, heading, globals, result ) {
 	return runCode( t, getCode( heading ), globals, result );
 }
 
-/**
-* Runs the quick start, as later sections use its variables.
-*
-* @private
-* @param {Object} t - test object
-* @returns {Object} variables: `state`, `policy`, `patch`, `result`, and the `saved` state
-*/
-function runQuickStart( t ) {
-	var saved;
-	var state;
-	var out;
-
-	state = createState();
-	out = runSection( t, 'Quick start', {
-		'state': state,
-		'save': save
-	}, '{ policy, patch, result }' );
-
-	out.state = state;
-	out.saved = saved;
-	return out;
-
-	function save( value ) {
-		saved = value;
-	}
-}
-
 
 // TESTS //
 
 tape( 'readme: every section with code has a test', function test( t ) {
-	var actual = README.split( '\n## ' ).slice( 1 ).filter( hasCode ).map( getHeading );
-	t.deepEqual( actual, SECTIONS, 'has the expected sections' );
+	var actual = README.split( RE_HEADING ).filter( hasCode ).map( getHeading );
+	t.deepEqual( actual, QUICK_START.concat( GUIDE ), 'has the expected sections' );
 	t.end();
 
 	function hasCode( section ) {
@@ -257,8 +250,17 @@ tape( 'readme: every section with code has a test', function test( t ) {
 
 tape( 'readme: quick start', function test( t ) {
 	var out = runQuickStart( t );
-	t.deepEqual( out.saved.cart.items, [ item( 'bread', 2 ), item( 'eggs', 12 ), item( 'rice', 1 ) ], 'saves the new state' );
-	t.deepEqual( out.state, createState(), 'does not change the old state' );
+	t.strictEqual( out.createView, createView, 'uses `createView` of this package' );
+	t.strictEqual( out.safeApply, safeApply, 'uses `safeApply` of this package' );
+	t.deepEqual( out.state, createState(), 'does not change the state' );
+	t.deepEqual( out.rejected.errors, [
+		{
+			'code': 'WRITE_DENIED',
+			'operation': 1,
+			'path': '/user/role',
+			'message': 'you may not write to this path. Allowed: /cart/items/**'
+		}
+	], 'the error has every field which the API section describes' );
 	t.end();
 });
 
@@ -267,7 +269,9 @@ tape( 'readme: lists with IDs', function test( t ) {
 	var patch;
 	var out;
 
-	out = runSection( t, 'Lists with IDs', {}, '{ shop, arrayKeys }' );
+	out = runSection( t, '### Lists with IDs', runQuickStart( t ), '{ shop, arrayKeys, added }' );
+	t.deepEqual( out.added.state.cart.items, createState().cart.items.concat( item( 'rice', 1 ) ), 'adds the item to the end' );
+
 	patch = [
 		{
 			'op': 'replace',
@@ -283,9 +287,10 @@ tape( 'readme: lists with IDs', function test( t ) {
 	t.end();
 });
 
-tape( 'readme: validation', function test( t ) {
+tape( 'readme: your own rules', function test( t ) {
 	var globals;
 	var schema;
+	var out;
 
 	// Returns the same as a Zod schema for a wrong quantity:
 	schema = {
@@ -305,14 +310,23 @@ tape( 'readme: validation', function test( t ) {
 		}
 	};
 	globals = runQuickStart( t );
+	out = runSection( t, '### Your own rules', Object.assign( {}, globals, {
+		'StateSchema': schema
+	}), '{ invalid, validate, validateWithZod }' );
 
-	t.deepEqual( runSection( t, 'Validation', {
-		'StateSchema': schema,
-		'safeApply': safeApply,
-		'state': globals.state,
-		'patch': globals.patch,
-		'policy': globals.policy
-	}, 'result' ).errors, [
+	t.deepEqual( out.validate( globals.state ), [], 'the first validator accepts the old state' );
+	t.deepEqual( out.invalid.errors, [
+		{
+			'code': 'VALIDATION_FAILED',
+			'operation': null,
+			'path': '/cart/items/eggs/qty',
+			'message': 'must be a whole number'
+		}
+	], 'the error has an ID instead of a position' );
+
+	t.deepEqual( safeApply( globals.state, globals.patch, Object.assign( {}, globals.policy, {
+		'validate': out.validateWithZod
+	}) ).errors, [
 		{
 			'code': 'VALIDATION_FAILED',
 			'operation': null,
@@ -323,7 +337,7 @@ tape( 'readme: validation', function test( t ) {
 	t.end();
 });
 
-tape( 'readme: let the model fix its mistakes', function test( t ) {
+tape( 'readme: let the model try again', function test( t ) {
 	var feedbacks;
 	var globals;
 	var version;
@@ -346,11 +360,10 @@ tape( 'readme: let the model fix its mistakes', function test( t ) {
 	feedbacks = [];
 	version = 0;
 
-	edit = runSection( t, 'Let the model fix its mistakes', {
-		'policy': globals.policy,
+	edit = runSection( t, '### Let the model try again', Object.assign( {}, globals, {
 		'load': load,
 		'askModel': askModel
-	}, 'editWithAgent' );
+	}), 'editWithAgent' );
 
 	edit( 'Buy more eggs' ).then( onResult, t.end );
 
@@ -371,36 +384,22 @@ tape( 'readme: let the model fix its mistakes', function test( t ) {
 	function onResult( result ) {
 		t.strictEqual( feedbacks.length, 3, 'needs three attempts' );
 		t.ok( feedbacks[ 1 ].startsWith( 'the state changed' ), 'the first patch is too late' );
-		t.strictEqual( feedbacks[ 2 ], getSection( 'Let the model fix its mistakes' ).match( RE_TEXT_BLOCK )[ 1 ], 'the second patch gives the feedback in the README' );
-		t.deepEqual( result.state, globals.saved, 'the third patch works' );
+		t.strictEqual( feedbacks[ 2 ], formatErrors( globals.rejected.errors ), 'the second patch gives the feedback in the quick start' );
+		t.deepEqual( result.state, globals.result.state, 'the third patch works' );
 		t.end();
 	}
 });
 
+tape( 'readme: version check', function test( t ) {
+	runSection( t, '### Version check', runQuickStart( t ), 'null' );
+	t.end();
+});
+
 tape( 'readme: undo', function test( t ) {
 	var globals = runQuickStart( t );
+	var undone = runSection( t, '### Undo', globals, 'undone' );
 
-	runSection( t, 'Undo', {
-		'result': globals.result
-	}, 'null' );
-	t.deepEqual( apply( globals.result.state, globals.result.undo ).document, globals.state, 'the undo patch works' );
-	t.end();
-});
-
-tape( 'readme: version check', function test( t ) {
-	var globals = runQuickStart( t );
-
-	runSection( t, 'Version check', {
-		'safeApply': safeApply,
-		'state': globals.state,
-		'patch': globals.patch,
-		'policy': globals.policy
-	}, 'null' );
-	t.end();
-});
-
-tape( 'readme: API', function test( t ) {
-	runSection( t, 'API', {}, 'null' );
+	t.deepEqual( undone.document, globals.state, 'the undo patch works' );
 	t.end();
 });
 

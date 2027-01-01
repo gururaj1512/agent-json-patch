@@ -1,75 +1,25 @@
 # agent-json-patch
 
-**Stop AI agents from editing the wrong thing in your JSON.**
+**Let an AI agent edit your JSON, and save only the changes you allow.**
 
-Safe [JSON Patch (RFC 6902)](https://www.rfc-editor.org/rfc/rfc6902) for AI agents and LLMs: path permissions, stable array IDs, validation and undo.
+[![npm version](https://img.shields.io/npm/v/agent-json-patch)](https://www.npmjs.com/package/agent-json-patch) [![license](https://img.shields.io/npm/l/agent-json-patch)](LICENSE)
 
-## The problem
+- **The right item:** The model finds items by their ID, not by a position that can change.
+- **Only what you allow:** Everything is forbidden until you grant read or write access to a path.
+- **All or nothing:** If one change is wrong, nothing is saved, and the model gets the reason.
+- **Your own rules:** A validator of your choice checks the new data first.
+- **Undo included:** Every applied patch returns a patch that reverses it.
 
-Asking a model for a small patch is cheaper than asking it to rewrite a large JSON document. But a patch can be valid and still be wrong.
+[Install](#install) · [Quick start](#quick-start) · [Guide](#guide) · [API](#api) · [TypeScript](#typescript) · [Results with real models](#results-with-real-models) · [Limitations](#limitations)
 
-A user says: *"Remove milk and make eggs 12."*
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gururaj1512/agent-json-patch/main/docs/images/problem-dark.svg">
+<img src="https://raw.githubusercontent.com/gururaj1512/agent-json-patch/main/docs/images/problem-light.svg" alt="A customer writes: remove the milk and make it 12 eggs. With a plain JSON Patch, the customer gets 12 rice. With agent-json-patch, the customer gets 12 eggs." width="900">
+</picture>
 
-```json
-{
-    "cart": {
-        "items": [
-            {
-                "id": "milk",
-                "qty": 1
-            },
-            {
-                "id": "bread",
-                "qty": 2
-            },
-            {
-                "id": "eggs",
-                "qty": 6
-            },
-            {
-                "id": "rice",
-                "qty": 1
-            }
-        ]
-    },
-    "user": {
-        "role": "customer"
-    }
-}
-```
+A [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) is a short list of changes, so a model doesn't have to write your whole JSON again. But a patch can be valid and still be wrong. It can change the wrong item, as in the picture, or a field that the model should never touch. This package checks every change before you save it.
 
-The model returns:
-
-```json
-[
-    {
-        "op": "remove",
-        "path": "/cart/items/0"
-    },
-    {
-        "op": "replace",
-        "path": "/cart/items/2/qty",
-        "value": 12
-    }
-]
-```
-
-Removing milk moves every other item up one place, so position 2 is now **rice**. The patch applies without an error, and the user gets 12 rice.
-
-A standard JSON Patch library also won't stop an agent from changing `/user/role`, or from setting `qty` to `"lots"`. That isn't its job. It is this package's job.
-
-## What it does
-
-| Risk | Protection |
-| --- | --- |
-| Edits the wrong array item | Items are addressed by ID, not position |
-| Changes a forbidden field | Write permissions, denied by default |
-| Copies private data into a visible field | Read permissions on `copy`, `move` and `test` |
-| Writes an invalid value | Your validator runs before anything is saved |
-| Overwrites a newer change | Optional version check |
-| Makes a change you want to reverse | Every successful patch returns an undo patch |
-
-Patches are all-or-nothing, and your original state is never mutated.
+In our [test with four small models](#results-with-real-models), it was correct in 88 of 96 runs, and a plain JSON Patch in 37 of 96.
 
 ## Install
 
@@ -81,22 +31,52 @@ It needs Node.js 22 or later, and works with both `require` and `import`.
 
 ## Quick start
 
-```js
-const { createView, safeApply } = require( 'agent-json-patch' );
+### 1. Say what the model may do
 
+```js
+const { createView, formatErrors, safeApply } = require( 'agent-json-patch' );
+
+const state = {
+    'cart': {
+        'items': [
+            {
+                'id': 'milk',
+                'qty': 1
+            },
+            {
+                'id': 'bread',
+                'qty': 2
+            },
+            {
+                'id': 'eggs',
+                'qty': 6
+            }
+        ]
+    },
+    'user': {
+        'role': 'customer'
+    }
+};
 const policy = {
     'read': [ '/cart/**' ],
     'write': [ '/cart/items/**' ],
 
-    // Each item's unique ID is in its `id` field:
+    // Each item has its unique ID in the field `id`:
     'arrayKeys': {
         '/cart/items': 'id'
     }
 };
+```
 
-// 1. Give the model only what it may read, with IDs instead of positions:
+### 2. Show the model its view
+
+The view has only what the model may read, with IDs instead of positions. Send it to the model as JSON:
+
+```js
 const view = createView( state, policy );
-/* returns
+
+console.log( view );
+/* =>
     {
         'cart': {
             'items': {
@@ -111,17 +91,18 @@ const view = createView( state, policy );
                 'eggs': {
                     'id': 'eggs',
                     'qty': 6
-                },
-                'rice': {
-                    'id': 'rice',
-                    'qty': 1
                 }
             }
         }
     }
 */
+```
 
-// 2. The model replies with a patch that uses those IDs:
+### 3. Apply the patch of the model
+
+The customer writes "Remove the milk and make it 12 eggs", and the model replies with this patch:
+
+```js
 const patch = [
     {
         'op': 'remove',
@@ -133,45 +114,71 @@ const patch = [
         'value': 12
     }
 ];
-
-// 3. Check it, then apply it:
 const result = safeApply( state, patch, policy );
 
-if ( result.ok ) {
-    save( result.state ); // eggs are 12, and rice is unchanged
-}
+console.log( result.ok );
+// => true
+
+console.log( result.state.cart.items );
+/* =>
+    [
+        {
+            'id': 'bread',
+            'qty': 2
+        },
+        {
+            'id': 'eggs',
+            'qty': 12
+        }
+    ]
+*/
 ```
 
-## How it works
+The items are a normal array again, and your old `state` is unchanged. Save `result.state` only if `result.ok` is `true`.
 
-```text
-your state ──> createView ──> model ──> patch
-                                          │
-                                      safeApply
-                                          │
-                                    check version
-                                          │
-                    for each operation, on a working copy:
-              check permissions ──> IDs to positions ──> apply
-                                          │
-                                      validate
-                                      /      \
-                          new state + undo   errors for the model
+### 4. Tell the model what was wrong
+
+If one operation is not allowed, nothing is applied:
+
+```js
+const badPatch = [
+    {
+        'op': 'replace',
+        'path': '/cart/items/eggs/qty',
+        'value': 12
+    },
+    {
+        'op': 'replace',
+        'path': '/user/role',
+        'value': 'admin'
+    }
+];
+const rejected = safeApply( state, badPatch, policy );
+
+console.log( rejected.ok );
+// => false
+
+console.log( formatErrors( rejected.errors ) );
+// => Operation 1 (/user/role): you may not write to this path. Allowed: /cart/items/**
 ```
 
-IDs are translated one operation at a time, so earlier removals can't shift later edits onto the wrong item.
+Send this text back, so that the model can [try again](#let-the-model-try-again). Operations count from 0, so this is the second one.
 
-## Permissions
+## Guide
 
-Paths are [JSON Pointers](https://www.rfc-editor.org/rfc/rfc6901) with two wildcards:
+The examples below continue the quick start.
+
+### Permissions
+
+`read` and `write` are lists of paths. Anything that isn't listed is denied. A path is a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901), with two wildcards:
 
 | Pattern | Matches |
 | --- | --- |
-| `/cart/total` | That exact path |
-| `/cart/items/*/qty` | `qty` on any item (`*` is one segment) |
-| `/cart/**` | Everything below `/cart`, but not `/cart` itself |
+| `/cart/total` | This path, and everything below it |
+| `/cart/items/*/qty` | `qty` of every item. `*` stands for one part of the path |
+| `/cart/**` | Everything below `/cart`, but not `/cart` itself. `**` is only allowed at the end |
 
-Anything not listed is denied. Granting a path grants the whole value at that path, including nested fields. `**` is only allowed at the end of a pattern.
+The model can use all six operations of JSON Patch. Each one needs its own permissions:
 
 | Operation | Needs |
 | --- | --- |
@@ -180,15 +187,45 @@ Anything not listed is denied. Granting a path grants the whole value at that pa
 | `move` | Read and write on `from`, write on `path` |
 | `test` | Read on `path` |
 
-`add`, `replace`, `copy` and `move` also need read on `path` if an [ID-based list](#lists-with-ids) can be at or below that path. Without this, the model could overwrite the list and delete items it can't see. This only depends on `arrayKeys`, not on the value or the current state.
+Three cases need some care:
 
-If an option names one position of an ordinary array, such as `/notes/0`, the model can replace items of that array but not add or remove them. Otherwise, removing `/notes/0` would move the hidden `/notes/1` to a position the model can read. To allow adding and removing items, use `/notes/*`, or give the items IDs.
+- **Items with hidden fields:** Replacing an item removes the fields that the model couldn't see. Grant write on single fields, such as `/cart/items/*/qty`, instead of the whole item.
+- **Replacing a whole list:** `add`, `replace`, `copy` and `move` also need read on `path` if an [ID-based list](#lists-with-ids) can be at or below it. Otherwise, the model could delete items it can't see.
+- **One position of a normal array:** With a path such as `/notes/0`, the model can replace items of that array, but not add or remove them. Otherwise, the hidden `/notes/1` could move to position 0. To allow it, use `/notes/*`, or give the items IDs.
 
-Replacing a single item removes any of its fields that the model couldn't see. If items have hidden fields, grant write on the visible fields, such as `/cart/items/*/qty`, instead of the whole item.
+### Lists with IDs
 
-## Lists with IDs
+`arrayKeys` names the field that holds the unique ID of each item. The model then uses the ID in the path, also for a new item:
 
-`arrayKeys` maps a list to the field that holds each item's unique ID. Use `*` for lists inside other items:
+```js
+const moreItems = [
+    // Continue only if there are still 6 eggs:
+    {
+        'op': 'test',
+        'path': '/cart/items/eggs/qty',
+        'value': 6
+    },
+    {
+        'op': 'add',
+        'path': '/cart/items/rice',
+        'value': {
+            'id': 'rice',
+            'qty': 1
+        }
+    }
+];
+const added = safeApply( state, moreItems, policy );
+
+console.log( added.state.cart.items[ 3 ] );
+/* =>
+    {
+        'id': 'rice',
+        'qty': 1
+    }
+*/
+```
+
+Use `*` for lists inside other items:
 
 ```js
 const shop = {
@@ -214,14 +251,57 @@ const arrayKeys = {
 // The model can now use the path `/orders/o1/items/milk/qty`.
 ```
 
-- **Adding an item:** use the new ID in the path and in the value. An ID that already exists is rejected.
-- **Changing an ID:** not allowed, and neither is changing `10` to `"10"`. Remove the item and add a new one.
-- **Replacing a whole list:** this needs its own grant, because `/cart/items/**` covers only what is inside `/cart/items`. Then the model sends an object keyed by ID, as it sees in the view. Existing items keep their order, and new items go at the end.
-- **IDs** can be strings or numbers. They are compared as text, so `10` and `"10"` in one list count as duplicates. An empty string, `__proto__`, `constructor` and `prototype` count as a missing ID.
+These rules keep items from being mixed up:
 
-## Validation
+| Case | What happens |
+| --- | --- |
+| Adding an item | The ID must be the same in the path and in the value. An ID that already exists is rejected |
+| Changing an ID | Not allowed, not even from `10` to `"10"`. Remove the item and add a new one |
+| Replacing the whole list | Needs its own grant, as `/cart/items/**` covers only what is inside. The model sends an object, as in the view. Existing items keep their order, and new ones go to the end |
+| Number IDs | Allowed, and compared as text. So `10` and `"10"` in one list are duplicates |
+| An empty text, `__proto__`, `constructor` or `prototype` as ID | Counts as a missing ID |
 
-Pass any function that returns a list of problems. An empty list means the state is valid. This works with Zod, Ajv or your own rules:
+### Your own rules
+
+`validate` is your own function. It gets the new state, and returns a list of problems. An empty list means that everything is fine:
+
+```js
+function validate( next ) {
+    const problems = [];
+    next.cart.items.forEach( function checkItem( item, index ) {
+        if ( !Number.isInteger( item.qty ) ) {
+            problems.push({
+                'path': '/cart/items/' + index + '/qty',
+                'message': 'must be a whole number'
+            });
+        }
+    });
+    return problems;
+}
+
+const wrongValue = [
+    {
+        'op': 'replace',
+        'path': '/cart/items/eggs/qty',
+        'value': 'lots'
+    }
+];
+const invalid = safeApply( state, wrongValue, {
+    ...policy,
+    'validate': validate
+});
+
+console.log( formatErrors( invalid.errors ) );
+// => /cart/items/eggs/qty: must be a whole number
+```
+
+Your function reports position 2, and the model reads `eggs`, because it only knows IDs.
+
+- **It gets a full copy,** with lists as normal arrays. Changes to this copy, such as filled-in defaults, are not saved.
+- **Your `message` always reaches the model,** so don't put hidden values in it. If the model may neither read nor write the path of a problem, the path is left out.
+- **It must return the list directly.** Asynchronous validators are not supported.
+
+With [Zod](https://zod.dev), turn each issue into a problem:
 
 ```js
 // Field names may contain `~` or `/`, which JSON Pointer escapes:
@@ -237,30 +317,27 @@ function toProblem( issue ) {
 }
 
 // `StateSchema` is a Zod schema:
-function validate( next ) {
+function validateWithZod( next ) {
     const check = StateSchema.safeParse( next );
     return ( check.success ) ? [] : check.error.issues.map( toProblem );
 }
-
-const result = safeApply( state, patch, {
-    ...policy,
-    'validate': validate
-});
 ```
 
-Your validator gets a full copy of the new state, with lists as normal arrays. If it reports `/cart/items/1/qty`, the model is told `/cart/items/eggs/qty`. Changes your validator makes to the copy, such as filling in defaults, are not saved.
+### Let the model try again
 
-If your validator reports a path that the model can neither read nor write, `path` is `null` in the error, because such a path could reveal a hidden ID. Your `message` always reaches the model, so don't put hidden values in it.
+First, tell the model how to answer. This prompt is from our [test with real models](#results-with-real-models). Use paths from your own data in its example:
 
-The validator must return its list directly. Asynchronous validators are not supported.
+```text
+Reply with a JSON Patch (RFC 6902), and nothing else. It is an array of operations, such as:
+[{"op":"replace","path":"/order/items/pasta/qty","value":4},{"op":"remove","path":"/order/items/apples"}]
+Each item is at the path of its ID.
+Add an item with "op":"add" and its new ID in the path.
+If nothing should change, reply with [].
+```
 
-## Let the model fix its mistakes
-
-Errors are written so they can go straight back to the model:
+Then send the errors back until the patch works, but not forever:
 
 ```js
-const { createView, formatErrors, safeApply } = require( 'agent-json-patch' );
-
 async function editWithAgent( request ) {
     let feedback = '';
 
@@ -288,19 +365,30 @@ async function editWithAgent( request ) {
 }
 ```
 
-Example feedback:
+### Version check
 
-```text
-Operation 1 (/user/role): you may not write to this path. Allowed: /cart/items/**
-```
-
-Operations count from 0, so this is the second one.
-
-## Undo
-
-`result.undo` is a standard JSON Patch that reverses the change:
+If other people or agents can change the same state, pass the version that the model saw, and the version you have now:
 
 ```js
+const late = safeApply( state, patch, {
+    ...policy,
+    'baseVersion': 12,
+    'currentVersion': 13
+});
+
+console.log( late.errors[ 0 ].code );
+// => STALE_VERSION
+```
+
+You store and increase the version number. This finds conflicts, but doesn't merge them. Pass both versions or neither. An undefined version throws, so that a typo can't switch the check off.
+
+### Undo
+
+`result.undo` is a normal JSON Patch with real positions. Apply it with [`atomic-json-patch`](https://www.npmjs.com/package/atomic-json-patch), or any other RFC 6902 library:
+
+```js
+const { apply } = require( 'atomic-json-patch' );
+
 console.log( result.undo );
 /* =>
     [
@@ -319,128 +407,42 @@ console.log( result.undo );
         }
     ]
 */
+
+const undone = apply( result.state, result.undo );
+
+console.log( undone.document.cart.items[ 0 ].id );
+// => milk
 ```
 
-It uses real array positions, so apply it with any RFC 6902 library to the exact state that `safeApply` returned. If the state has changed since then, the undo patch may no longer be correct.
-
-## Version check
-
-If people or other agents can edit the same state, pass the version the model saw and the version you have now:
-
-```js
-const result = safeApply( state, patch, {
-    ...policy,
-    'baseVersion': 12,
-    'currentVersion': 13
-});
-
-console.log( result.errors[ 0 ].code );
-// => STALE_VERSION
-```
-
-Pass both versions or neither. An undefined version throws, so that a wrong field name can't switch the check off. You store and increase the version number. This detects conflicts but does not merge them.
+It works only on the exact state that `safeApply` returned. If the state has changed since then, the undo patch may be wrong.
 
 ## API
 
-There are three functions, and you use them in this order:
-
-| When | Function | You pass | You get |
-| --- | --- | --- | --- |
-| Before the model call | [`createView( state, options )`](#createview-state-options-) | Your state and the permissions | The JSON the model may see |
-| After the model replies | [`safeApply( state, patch, options )`](#safeapply-state-patch-options-) | Your state, the model's patch and the same permissions | The new state and an undo patch, or errors |
-| If the patch failed | [`formatErrors( errors )`](#formaterrors-errors-) | The errors | Text to send back to the model |
-
-The examples below all use this state and these options:
-
-```js
-const { createView, formatErrors, safeApply } = require( 'agent-json-patch' );
-
-const state = {
-    'cart': {
-        'items': [
-            {
-                'id': 'milk',
-                'qty': 1
-            },
-            {
-                'id': 'eggs',
-                'qty': 6
-            }
-        ]
-    },
-    'user': {
-        'role': 'customer'
-    }
-};
-const options = {
-    'read': [ '/cart/**' ],
-    'write': [ '/cart/items/**' ],
-    'arrayKeys': {
-        '/cart/items': 'id'
-    }
-};
-```
-
-### Options
-
-`createView` uses only `read` and `arrayKeys`. `safeApply` uses all of them.
-
-| Option | Type | Description |
+| When | Function | You get |
 | --- | --- | --- |
-| `read` | `string[]` | [Paths](#permissions) the agent may read. Default: none |
-| `write` | `string[]` | [Paths](#permissions) the agent may change. Default: none |
-| `arrayKeys` | `Record<string, string>` | [List path](#lists-with-ids) mapped to the field that holds each item's unique ID. `*` matches one segment |
-| `maxCopiedValues` | `number` | How many JSON values `copy` may add in one patch. Default: `10000`. See [Copy limit](#copy-limit) |
-| `validate` | `(next) => Problem[]` | [Checks the new state](#check-the-new-state) before it is returned |
-| `baseVersion`, `currentVersion` | `number` | Rejects the patch if they [differ](#version-check). Pass both or neither |
-
-#### Copy limit
-
-Repeated `copy` operations can double a value each time, so a short patch could fill your server's memory. `safeApply` counts every object, array, string, number, boolean and `null` that `copy` adds, for the whole patch together. For example, copying `{ 'id': 'eggs', 'qty': 6 }` counts as 3.
-
-Use `0` to forbid `copy`. Other operations are not limited, because `move` adds nothing and the values of `add` and `replace` are already in the patch.
+| Before the model call | [`createView( state, options )`](#createview-state-options-) | The JSON that the model may see |
+| After the model replies | [`safeApply( state, patch, options )`](#safeapply-state-patch-options-) | The new state and an undo patch, or errors |
+| If the patch failed | [`formatErrors( errors )`](#formaterrors-errors-) | Text to send back to the model |
 
 ### `createView( state, options )`
 
 | Argument | Meaning |
 | --- | --- |
 | `state` | Your JSON, with lists as normal arrays |
-| `options` | The [options](#options) |
+| `options` | The [options](#options). Only `read` and `arrayKeys` are used here |
 
-**Returns** a copy of `state` with only the readable paths. Lists in `arrayKeys` become objects keyed by ID:
+**Returns** a copy of `state` with only the readable paths. Lists in `arrayKeys` become objects with the IDs as keys.
 
-```js
-const view = createView( state, options );
-
-console.log( view );
-/* =>
-    {
-        'cart': {
-            'items': {
-                'milk': {
-                    'id': 'milk',
-                    'qty': 1
-                },
-                'eggs': {
-                    'id': 'eggs',
-                    'qty': 6
-                }
-            }
-        }
-    }
-*/
-```
-
-`user` is missing, because `read` doesn't list it. In other arrays, items the model may not read become `null`, so the remaining positions stay correct. If nothing is readable, the view is `null`.
-
-If `read` allows only some fields of an item, such as `/cart/items/*/qty`, the model still sees the item's ID, as it is the key in the view.
+- In other arrays, a hidden item becomes `null`, so that the remaining positions stay correct.
+- If only some fields of an item are readable, the model still sees its ID, because it is the key.
+- If nothing is readable, the view is `null`.
 
 ### `safeApply( state, patch, options )`
 
 | Argument | Meaning |
 | --- | --- |
 | `state` | Your JSON, not the view |
-| `patch` | An array of operations from the model. If the model returns text, use `JSON.parse` first |
+| `patch` | An array of operations from the model. If you have text, use `JSON.parse` first |
 | `options` | The [options](#options) |
 
 **Returns** an object. Check `ok` first, because the other fields depend on it:
@@ -452,170 +454,7 @@ If `read` allows only some fields of an item, such as `/cart/items/*/qty`, the m
 | `undo` | `ok` is `true` | A patch that reverses the change |
 | `errors` | `ok` is `false` | An array of [errors](#errors) |
 
-#### When the patch is applied
-
-```js
-const patch = [
-    // Continue only if there are still 6 eggs:
-    {
-        'op': 'test',
-        'path': '/cart/items/eggs/qty',
-        'value': 6
-    },
-    {
-        'op': 'replace',
-        'path': '/cart/items/eggs/qty',
-        'value': 12
-    },
-
-    // A new item has its ID in the path and in the value:
-    {
-        'op': 'add',
-        'path': '/cart/items/rice',
-        'value': {
-            'id': 'rice',
-            'qty': 1
-        }
-    },
-    {
-        'op': 'remove',
-        'path': '/cart/items/milk'
-    }
-];
-const result = safeApply( state, patch, options );
-
-console.log( result.ok );
-// => true
-
-console.log( result.state );
-/* =>
-    {
-        'cart': {
-            'items': [
-                {
-                    'id': 'eggs',
-                    'qty': 12
-                },
-                {
-                    'id': 'rice',
-                    'qty': 1
-                }
-            ]
-        },
-        'user': {
-            'role': 'customer'
-        }
-    }
-*/
-```
-
-`copy` and `move` work too, with a `from` path. They can't turn one item into another, because an item's ID can't change.
-
 Your `state` is never changed. The new state shares its unchanged parts with it, so don't edit either one in place.
-
-#### When you want to go back
-
-`result.undo` uses real positions, so apply it with `atomic-json-patch` instead of `safeApply`:
-
-```js
-const { apply } = require( 'atomic-json-patch' );
-
-const undone = apply( result.state, result.undo );
-
-console.log( undone.document.cart.items );
-/* =>
-    [
-        {
-            'id': 'milk',
-            'qty': 1
-        },
-        {
-            'id': 'eggs',
-            'qty': 6
-        }
-    ]
-*/
-```
-
-#### When the patch is rejected
-
-Nothing is applied, even if only one operation is wrong:
-
-```js
-const badPatch = [
-    {
-        'op': 'replace',
-        'path': '/cart/items/eggs/qty',
-        'value': 12
-    },
-    {
-        'op': 'replace',
-        'path': '/user/role',
-        'value': 'admin'
-    }
-];
-const rejected = safeApply( state, badPatch, options );
-
-console.log( rejected );
-/* =>
-    {
-        'ok': false,
-        'errors': [
-            {
-                'code': 'WRITE_DENIED',
-                'operation': 1,
-                'path': '/user/role',
-                'message': 'you may not write to this path. Allowed: /cart/items/**'
-            }
-        ]
-    }
-*/
-```
-
-#### Check the new state
-
-`validate` is your own function. It gets the new state, and returns a list of problems, each with a `path` and a `message`. An empty list means the state is valid:
-
-```js
-function validate( next ) {
-    const problems = [];
-    next.cart.items.forEach( function checkItem( item, index ) {
-        if ( !Number.isInteger( item.qty ) ) {
-            problems.push({
-                'path': '/cart/items/' + index + '/qty',
-                'message': 'must be a whole number'
-            });
-        }
-    });
-    return problems;
-}
-
-const wrongValue = [
-    {
-        'op': 'replace',
-        'path': '/cart/items/eggs/qty',
-        'value': 'lots'
-    }
-];
-const invalid = safeApply( state, wrongValue, {
-    ...options,
-    'validate': validate
-});
-
-console.log( invalid.errors );
-/* =>
-    [
-        {
-            'code': 'VALIDATION_FAILED',
-            'operation': null,
-            'path': '/cart/items/eggs/qty',
-            'message': 'must be a whole number'
-        }
-    ]
-*/
-```
-
-Your function reports position `1`, and the error says `eggs`, because the model only knows IDs.
 
 ### `formatErrors( errors )`
 
@@ -623,30 +462,31 @@ Your function reports position `1`, and the error says `eggs`, because the model
 | --- | --- |
 | `errors` | The `errors` array from `safeApply` |
 
-**Returns** a string with one line for each error, ready to send to the model:
+**Returns** a text with one line for each error. An error about the whole state has `whole state` instead of a path. Line breaks inside a path or message are written as `\n`, so each error stays on its own line.
 
-```js
-console.log( formatErrors( rejected.errors ) );
-// => Operation 1 (/user/role): you may not write to this path. Allowed: /cart/items/**
+### Options
 
-console.log( formatErrors( invalid.errors ) );
-// => /cart/items/eggs/qty: must be a whole number
-```
+| Option | Type | Meaning |
+| --- | --- | --- |
+| `read` | `string[]` | [Paths](#permissions) the model may read. Default: none |
+| `write` | `string[]` | [Paths](#permissions) the model may change. Default: none |
+| `arrayKeys` | `Record<string, string>` | The path of each [list with IDs](#lists-with-ids), and the field that holds the ID. `*` stands for one part of the path |
+| `validate` | `(next) => Problem[]` | [Your own rules](#your-own-rules) for the new state |
+| `baseVersion`, `currentVersion` | `number` | Reject the patch if they [differ](#version-check). Pass both or neither |
+| `maxCopiedValues` | `number` | How many JSON values all `copy` operations of one patch may add together. Default: `10000`. Use `0` to forbid `copy` |
 
-An error about the whole state has `whole state` instead of a path. Line breaks inside a path or message are written as `\n`, so each error stays on its own line.
-
-Messages never include values from your state, except text your own validator returns.
+The copy limit protects your server, because repeated copies can double a value each time. Every object, array, text, number, boolean and `null` counts as one, so `{ 'id': 'eggs', 'qty': 6 }` counts as 3.
 
 ### Errors
+
+Each error has these fields:
 
 | Field | Meaning |
 | --- | --- |
 | `code` | One of the codes below |
 | `operation` | Position of the failed operation, from 0, or `null` if the error isn't about one operation |
 | `path` | The path that failed, with IDs as the model wrote them, or `null` if there is none |
-| `message` | A short reason the model can act on |
-
-A bad operation gives one error, because `safeApply` stops there. Validation gives one error for each problem.
+| `message` | A short reason. It never includes values from your state, except text that your own validator returns |
 
 | Code | Meaning |
 | --- | --- |
@@ -660,23 +500,27 @@ A bad operation gives one error, because `safeApply` stops there. Validation giv
 | `VALIDATION_FAILED` | Your validator reported a problem |
 | `STALE_VERSION` | The state changed after the model read it |
 
+`safeApply` stops at the first bad operation, so you get one error for it. Your validator can report several problems, and each one gives an error.
+
 ### When it throws
 
-A bad patch never throws. `createView` and `safeApply` throw only for mistakes the model can't fix:
+A bad patch never throws. `createView` and `safeApply` throw only for mistakes that the model can't fix:
 
-- The state has an item with a missing or duplicate ID.
-- The state contains something that isn't JSON, such as a `Date` or `NaN`, or is more than 1,000 levels deep.
-- Only one of `baseVersion` and `currentVersion` is passed, or one of them is not a number.
-- A path in `read`, `write` or `arrayKeys` is not a valid pattern.
-- `maxCopiedValues` is not a nonnegative integer.
-- `validate` is not a function, throws an error, or returns something other than a list of problems.
-- Two paths in `arrayKeys` can match the same list, but name different ID fields.
+| Where | Mistake |
+| --- | --- |
+| `state` | An item has a missing or duplicate ID |
+| `state` | It contains something that isn't JSON, such as a `Date` or `NaN`, or is more than 1,000 levels deep |
+| `read`, `write`, `arrayKeys` | A path is not a valid pattern |
+| `arrayKeys` | Two paths can match the same list, but name different ID fields |
+| `baseVersion`, `currentVersion` | Only one is passed, or one of them is not a number |
+| `maxCopiedValues` | It is not a nonnegative integer |
+| `validate` | It is not a function, throws an error, or returns something other than a list of problems |
 
 ## TypeScript
 
 Types are included.
 
-- **The patch can have any type,** because it comes from a model. `safeApply` checks it. To let TypeScript check a patch you write yourself, declare it as `Patch`.
+- **The patch can have any type,** because it comes from a model, and `safeApply` checks it. To let TypeScript check a patch you write yourself, declare it as `Patch`.
 - **Check or cast the view and the new state.** Their type is `unknown`, as a patch can change the shape of the state.
 - **Declare shared options as `Options`.** TypeScript then reports a wrong option name, or only one of the two versions.
 
@@ -721,51 +565,50 @@ if ( result.ok ) {
 }
 ```
 
-## When to use it
+## Results with real models
 
-**A good fit:** AI assistants in workflow, form, page or dashboard builders; agent memory stored as JSON; and shared agent state, such as [AG-UI](https://docs.ag-ui.com/concepts/state) state updates.
+Four open models edited the same grocery order, each with 24 customer requests and in three ways. That makes 96 runs for each way:
 
-**Not a good fit:** small JSON that is easy to regenerate, source code, plain text, or data that already has a safe API.
+| Way | Correct | Nothing changed | Wrong change saved | Forbidden change saved | Tokens written |
+| --- | --- | --- | --- | --- | --- |
+| Write everything again | 77 of 96 | 3 | 2 | 14 | 279 |
+| Plain JSON Patch | 37 of 96 | 9 | 43 | 7 | 35 |
+| **`agent-json-patch`** | 88 of 96 | 5 | 3 | 0 | 38 |
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gururaj1512/agent-json-patch/main/docs/images/results-dark.svg">
+<img src="https://raw.githubusercontent.com/gururaj1512/agent-json-patch/main/docs/images/results-light.svg" alt="Bar chart of the outcome of every run, for each model and each way to edit the order. The table above has the totals." width="900">
+</picture>
+
+All three ways had the same rules in the prompt, the same validator and three attempts. The last column is the median for one request.
+
+**Read the numbers with care.** The models are small, with about 3 to 8 billion parameters. It is one order with 12 items, and each request ran once. Larger models may make fewer mistakes.
+
+You can [open every recorded run](https://gururaj1512.github.io/agent-json-patch/), or read [how we tested, and how to try your own model](https://github.com/gururaj1512/agent-json-patch/blob/main/demo/README.md).
+
+## Performance
+
+Each change replaces the quantity of one item, which is found by its ID. These are rounded times on Node.js 22, from `npm run benchmark`:
+
+| Changes | Items in the list | `createView` | `safeApply` |
+| --- | --- | --- | --- |
+| 1 | 10 | 0.01 ms | 0.01 ms |
+| 1 | 1,000 | 1 ms | 1 ms |
+| 100 | 1,000 | 1 ms | 8 ms |
+| 1 | 10,000 | 11 ms | 8 ms |
+
+`safeApply` checks the whole state on every call, so the time grows with the size of your state.
 
 ## Limitations
 
-- **It can't judge intent.** If the user asks for 12 eggs and the model writes 21, the patch passes unless your validator rejects it.
-- **It enforces the permissions you write,** including mistakes in them.
-- **It is not a replacement for authentication** or server-side access control.
-- **Array items need unique IDs** to use `arrayKeys`. Other arrays still use positions.
-- **New items are added to the end** of ID-based arrays. Reordering is not planned for `0.1.0`.
+- **It can't judge intent.** If the customer asks for 12 eggs and the model writes 21, the patch passes, unless your validator rejects it.
+- **It enforces the permissions you write,** including mistakes in them. It doesn't replace authentication or access control on your server.
+- **Lists need unique IDs** to use `arrayKeys`. Other arrays still use positions.
+- **Items can't be sorted.** New items are added to the end of an ID-based list.
 - **Some field names can't be edited.** Paths and patch values that use `__proto__`, `constructor` or `prototype` as a key are rejected.
-- **Number-like IDs** such as `"10"` may appear in a different order in the view, because JavaScript sorts those keys. The stored array is not affected.
+- **IDs that look like numbers,** such as `"10"`, may appear in a different order in the view, because JavaScript sorts such keys. Your stored list is not affected.
 
-## Roadmap
-
-**0.1.0**
-
-- [x] `createView`, `safeApply` and `formatErrors`
-- [x] Path permissions, including `from` paths
-- [x] ID-based arrays, including lists inside other items
-- [x] Validation, version check and undo
-- [x] Tests against the RFC 6902 examples
-
-**Later**
-
-- [ ] Benchmark against plain JSON Patch using real model edits
-- [ ] AG-UI example
-- [ ] Reordering ID-based arrays
-- [ ] Change history helpers
-
-No performance or accuracy claims will be made here until the benchmark is published.
-
-## Background
-
-- [JSON Whisperer](https://arxiv.org/abs/2510.04717v1) studies LLM-written JSON Patches and why stable keys help with arrays.
-- [PatchOptic](https://arxiv.org/pdf/2607.05483) studies limited views and verified read and write paths for shared agent state.
-
-Patches are applied by [`atomic-json-patch`](https://www.npmjs.com/package/atomic-json-patch), from the same repository. If you only need to apply trusted patches, use that, or a general library such as [`fast-json-patch`](https://www.npmjs.com/package/fast-json-patch) or [`rfc6902`](https://www.npmjs.com/package/rfc6902).
-
-## Contributing
-
-Feedback on the API is welcome. When reporting a problem, please include the starting state, the patch and the result you expected.
+If you only apply patches that you trust, [`atomic-json-patch`](https://www.npmjs.com/package/atomic-json-patch) is enough. The [design decisions](https://github.com/gururaj1512/agent-json-patch/blob/main/docs/decisions.md) explain why the rules are as they are.
 
 ## License
 
