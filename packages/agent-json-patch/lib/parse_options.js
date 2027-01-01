@@ -85,6 +85,42 @@ function parseValidator( validate ) {
 	return validate;
 }
 
+/**
+* Checks the versions, and compares them.
+*
+* ## Notes
+*
+* -   Unlike other options, an undefined version throws. Otherwise, a wrong field name in the calling code would switch the check off.
+*
+* @private
+* @param {Object} options - options
+* @param {number} [options.baseVersion] - version which the model read
+* @param {number} [options.currentVersion] - version of the state
+* @throws {TypeError} must provide two numbers, or neither of them
+* @returns {boolean} boolean indicating if the state changed after the model read it
+*
+* @example
+* var options = {
+*     'baseVersion': 12,
+*     'currentVersion': 13
+* };
+*
+* var bool = parseVersions( options );
+* // returns true
+*
+* bool = parseVersions( {} );
+* // returns false
+*/
+function parseVersions( options ) {
+	if ( !Object.hasOwn( options, 'baseVersion' ) && !Object.hasOwn( options, 'currentVersion' ) ) {
+		return false;
+	}
+	if ( !Number.isFinite( options.baseVersion ) || !Number.isFinite( options.currentVersion ) ) {
+		throw new TypeError( 'invalid option. `baseVersion` and `currentVersion` must both be numbers, or both be left out.' );
+	}
+	return options.baseVersion !== options.currentVersion;
+}
+
 
 // MAIN //
 
@@ -102,10 +138,12 @@ function parseValidator( validate ) {
 * @param {Object} [options.arrayKeys={}] - path of each ID-based list, mapped to the name of its ID field
 * @param {NonNegativeInteger} [options.maxCopiedValues=10000] - number of JSON values which `copy` may add in one patch
 * @param {Function} [options.validate] - function which returns the problems of a new state
+* @param {number} [options.baseVersion] - version which the model read
+* @param {number} [options.currentVersion] - version of the state
 * @throws {TypeError} options argument must be an object
 * @throws {TypeError} must provide valid options
 * @throws {Error} each path must be a valid pattern
-* @returns {Object} tokens of the patterns (`read` and `write`), the ID-based lists (`lists`), `maxCopiedValues`, and `validate` or `null`
+* @returns {Object} tokens of the patterns (`read` and `write`), the ID-based lists (`lists`), `maxCopiedValues`, `validate` or `null`, and `isStale`
 *
 * @example
 * var options = {
@@ -128,7 +166,8 @@ function parseOptions( options ) {
 		'write': ( options.write === void 0 ) ? [] : parsePatterns( options.write, 'write' ),
 		'lists': ( options.arrayKeys === void 0 ) ? [] : parseArrayKeys( options.arrayKeys ),
 		'maxCopiedValues': ( options.maxCopiedValues === void 0 ) ? MAX_COPIED_VALUES : parseLimit( options.maxCopiedValues ),
-		'validate': ( options.validate === void 0 ) ? null : parseValidator( options.validate )
+		'validate': ( options.validate === void 0 ) ? null : parseValidator( options.validate ),
+		'isStale': parseVersions( options )
 	};
 }
 

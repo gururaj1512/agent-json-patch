@@ -34,7 +34,9 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 			'/cart/items': 'id'
 		},
 		'maxCopiedValues': 0,
-		'validate': noop
+		'validate': noop,
+		'baseVersion': 1,
+		'currentVersion': 2
 	});
 	expected = {
 		'read': [ [ 'title' ], [ 'cart', '**' ] ],
@@ -46,7 +48,8 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 			}
 		],
 		'maxCopiedValues': 0,
-		'validate': noop
+		'validate': noop,
+		'isStale': true
 	};
 	t.deepEqual( actual, expected, 'returns expected value' );
 	t.end();
@@ -58,7 +61,8 @@ tape( 'parseOptions: a missing option allows nothing', function test( t ) {
 		'write': [],
 		'lists': [],
 		'maxCopiedValues': 10000,
-		'validate': null
+		'validate': null,
+		'isStale': false
 	};
 	t.deepEqual( parseOptions( {} ), expected, 'no options' );
 	t.deepEqual( parseOptions({
@@ -155,6 +159,72 @@ tape( 'parseOptions: the function throws an error if `validate` is not a functio
 			'message': 'invalid option. `validate` must be a function.'
 		}, 'throws for ' + JSON.stringify( values[ i ] ) );
 	}
+	t.end();
+});
+
+tape( 'parseOptions: the function compares the versions', function test( t ) {
+	var versions;
+	var i;
+
+	versions = [
+		[ 1, 1, false ],
+		[ 0, 0, false ],
+		[ 1, 2, true ],
+		[ 2, 1, true ],
+		[ 0, 1, true ]
+	];
+
+	for ( i = 0; i < versions.length; i++ ) {
+		t.strictEqual( parseOptions({
+			'baseVersion': versions[ i ][ 0 ],
+			'currentVersion': versions[ i ][ 1 ]
+		}).isStale, versions[ i ][ 2 ], versions[ i ][ 0 ] + ' and ' + versions[ i ][ 1 ] );
+	}
+	t.end();
+});
+
+tape( 'parseOptions: the function throws an error if not provided two versions', function test( t ) {
+	var expected;
+	var values;
+	var i;
+
+	expected = {
+		'name': 'TypeError',
+		'message': 'invalid option. `baseVersion` and `currentVersion` must both be numbers, or both be left out.'
+	};
+	values = [ void 0, null, '1', NaN, Infinity, {} ];
+
+	for ( i = 0; i < values.length; i++ ) {
+		t.throws( parseOptions.bind( null, {
+			'baseVersion': values[ i ],
+			'currentVersion': 1
+		}), expected, '`baseVersion` ' + i );
+
+		t.throws( parseOptions.bind( null, {
+			'baseVersion': 1,
+			'currentVersion': values[ i ]
+		}), expected, '`currentVersion` ' + i );
+
+		t.throws( parseOptions.bind( null, {
+			'baseVersion': values[ i ],
+			'currentVersion': values[ i ]
+		}), expected, 'both ' + i );
+	}
+	t.throws( parseOptions.bind( null, {
+		'baseVersion': 1
+	}), expected, 'only `baseVersion`' );
+
+	t.throws( parseOptions.bind( null, {
+		'currentVersion': 1
+	}), expected, 'only `currentVersion`' );
+
+	t.throws( parseOptions.bind( null, {
+		'baseVersion': void 0
+	}), expected, 'only an undefined `baseVersion`' );
+
+	t.throws( parseOptions.bind( null, {
+		'currentVersion': void 0
+	}), expected, 'only an undefined `currentVersion`' );
 	t.end();
 });
 

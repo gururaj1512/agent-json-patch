@@ -67,6 +67,8 @@ function createFailure( errors, index ) {
 * @param {Object} [options.arrayKeys={}] - path of each ID-based list, mapped to the name of its ID field
 * @param {NonNegativeInteger} [options.maxCopiedValues=10000] - number of JSON values which `copy` may add in one patch
 * @param {Function} [options.validate] - function which gets the new state, and returns an array of problems with a `path` and a `message`
+* @param {number} [options.baseVersion] - version which the model read
+* @param {number} [options.currentVersion] - version of `state`, which must be the same
 * @throws {TypeError} must provide valid options
 * @throws {TypeError} validator must return an array of problems
 * @throws {Error} each path in the options must be a valid pattern
@@ -113,6 +115,9 @@ function safeApply( state, patch, options ) {
 	checkState( state, [] );
 	checkLists( state, [], options.lists );
 
+	if ( options.isStale ) {
+		return createFailure( [ new AgentPatchError( 'STALE_VERSION', null, 'the state changed after you read it. Write a new patch for the new state' ) ], null );
+	}
 	if ( !Array.isArray( patch ) ) {
 		return createFailure( [ new AgentPatchError( 'INVALID_PATCH', null, 'patch must be an array of operations' ) ], null );
 	}

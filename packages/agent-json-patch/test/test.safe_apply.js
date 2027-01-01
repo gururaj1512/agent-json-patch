@@ -382,3 +382,30 @@ tape( 'safeApply: the validator does not run if an operation fails', function te
 		return [];
 	}
 });
+
+tape( 'safeApply: the function returns an error if the state changed after the model read it', function test( t ) {
+	var options;
+	var patch;
+
+	options = Object.assign( {}, OPTIONS );
+	options.baseVersion = 12;
+	options.currentVersion = 13;
+	patch = [ create( 'remove', '/cart/items/milk' ) ];
+
+	t.deepEqual( safeApply( createState(), patch, options ), {
+		'ok': false,
+		'errors': [
+			{
+				'code': 'STALE_VERSION',
+				'operation': null,
+				'path': null,
+				'message': 'the state changed after you read it. Write a new patch for the new state'
+			}
+		]
+	}, 'returns an error' );
+	t.strictEqual( safeApply( createState(), null, options ).errors[ 0 ].code, 'STALE_VERSION', 'the version is checked before the patch' );
+
+	options.currentVersion = 12;
+	t.strictEqual( safeApply( createState(), patch, options ).ok, true, 'works with the same version' );
+	t.end();
+});
