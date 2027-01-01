@@ -34,6 +34,7 @@
 
 // MODULES //
 
+var formatErrors = require( './format_errors.js' );
 var createView = require( './create_view.js' );
 var safeApply = require( './safe_apply.js' );
 
@@ -43,5 +44,6 @@ var safeApply = require( './safe_apply.js' );
 // Must stay an object literal, as otherwise named imports do not work:
 module.exports = {
 	'createView': createView,
+	'formatErrors': formatErrors,
 	'safeApply': safeApply
 };

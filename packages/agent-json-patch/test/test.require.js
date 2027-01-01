@@ -9,7 +9,7 @@ var main = require( 'agent-json-patch' );
 // TESTS //
 
 tape( 'require: the package exports only its public functions', function test( t ) {
-	t.deepEqual( Object.keys( main ).sort(), [ 'createView', 'safeApply' ], 'exports expected names' );
+	t.deepEqual( Object.keys( main ).sort(), [ 'createView', 'formatErrors', 'safeApply' ], 'exports expected names' );
 	t.end();
 });
 
