@@ -1,7 +1,6 @@
 {
   "name": "agent-json-patch",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Safe JSON Patch (RFC 6902) for AI agents: path permissions, stable array IDs, validation and undo.",
   "license": "MIT",
   "author": "Gururaj Gurram",
@@ -12,6 +11,18 @@
   },
   "homepage": "https://github.com/gururaj1512/agent-json-patch/tree/main/packages/agent-json-patch#readme",
   "bugs": "https://github.com/gururaj1512/agent-json-patch/issues",
+  "keywords": [
+    "json",
+    "json-patch",
+    "rfc6902",
+    "patch",
+    "ai",
+    "ai-agents",
+    "llm",
+    "permissions",
+    "validation",
+    "undo"
+  ],
   "main": "./lib/index.js",
   "types": "./docs/types/index.d.ts",
   "files": [
@@ -19,6 +30,8 @@
     "lib"
   ],
   "scripts": {
+    "benchmark": "node ./benchmark/benchmark.js",
+    "examples": "node ./examples/index.js",
     "test": "npm run test:unit && npm run test:types",
     "test:types": "tsc --project ./docs/types",
     "test:unit": "tape \"test/*\""

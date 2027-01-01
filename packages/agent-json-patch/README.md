@@ -4,8 +4,6 @@
 
 Safe [JSON Patch (RFC 6902)](https://www.rfc-editor.org/rfc/rfc6902) for AI agents and LLMs: path permissions, stable array IDs, validation and undo.
 
-> **Status: in development.** The package is not on npm yet. This README describes the planned `0.1.0` API, which may change before release.
-
 ## The problem
 
 Asking a model for a small patch is cheaper than asking it to rewrite a large JSON document. But a patch can be valid and still be wrong.
@@ -75,11 +73,11 @@ Patches are all-or-nothing, and your original state is never mutated.
 
 ## Install
 
-Once `0.1.0` is released:
-
 ```sh
 npm install agent-json-patch
 ```
+
+It needs Node.js 22 or later, and works with both `require` and `import`.
 
 ## Quick start
 
@@ -743,11 +741,11 @@ if ( result.ok ) {
 
 **0.1.0**
 
-- [ ] `createView`, `safeApply` and `formatErrors`
-- [ ] Path permissions, including `from` paths
-- [ ] ID-based arrays, including lists inside other items
-- [ ] Validation, version check and undo
-- [ ] Tests against the RFC 6902 examples
+- [x] `createView`, `safeApply` and `formatErrors`
+- [x] Path permissions, including `from` paths
+- [x] ID-based arrays, including lists inside other items
+- [x] Validation, version check and undo
+- [x] Tests against the RFC 6902 examples
 
 **Later**
 
@@ -763,12 +761,12 @@ No performance or accuracy claims will be made here until the benchmark is publi
 - [JSON Whisperer](https://arxiv.org/abs/2510.04717v1) studies LLM-written JSON Patches and why stable keys help with arrays.
 - [PatchOptic](https://arxiv.org/pdf/2607.05483) studies limited views and verified read and write paths for shared agent state.
 
-Patches are applied by [`atomic-json-patch`](../atomic-json-patch), from the same repository. If you only need to apply trusted patches, use that, or a general library such as [`fast-json-patch`](https://www.npmjs.com/package/fast-json-patch) or [`rfc6902`](https://www.npmjs.com/package/rfc6902).
+Patches are applied by [`atomic-json-patch`](https://www.npmjs.com/package/atomic-json-patch), from the same repository. If you only need to apply trusted patches, use that, or a general library such as [`fast-json-patch`](https://www.npmjs.com/package/fast-json-patch) or [`rfc6902`](https://www.npmjs.com/package/rfc6902).
 
 ## Contributing
 
-Feedback on the API is especially useful before `0.1.0`. When reporting a problem, please include the starting state, the patch and the result you expected.
+Feedback on the API is welcome. When reporting a problem, please include the starting state, the patch and the result you expected.
 
 ## License
 
-MIT
+[MIT](LICENSE)

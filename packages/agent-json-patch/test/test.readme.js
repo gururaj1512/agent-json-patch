@@ -144,25 +144,23 @@ function addChecks( code ) {
 }
 
 /**
-* Runs the code of a section, and checks that every value is the one shown in its comment.
+* Runs example code, and checks that every value is the one shown in its comment.
 *
 * @private
 * @param {Object} t - test object
-* @param {string} heading - heading of the section
+* @param {string} code - example code
 * @param {Object} globals - variables which the code uses, but does not define
 * @param {string} result - code of the value to return
 * @returns {*} value
 */
-function runSection( t, heading, globals, result ) {
+function runCode( t, code, globals, result ) {
 	var expected;
 	var values;
 	var names;
 	var count;
-	var code;
 	var out;
 	var run;
 
-	code = getCode( heading );
 	expected = code.match( RE_EXPECTED ) || [];
 	names = Object.keys( globals );
 	values = Object.values( globals );
@@ -197,6 +195,20 @@ function runSection( t, heading, globals, result ) {
 		count += 1;
 		t.strictEqual( format( actual ), expected, 'prints ' + expected );
 	}
+}
+
+/**
+* Runs the code of a section of the README.
+*
+* @private
+* @param {Object} t - test object
+* @param {string} heading - heading of the section
+* @param {Object} globals - variables which the code uses, but does not define
+* @param {string} result - code of the value to return
+* @returns {*} value
+*/
+function runSection( t, heading, globals, result ) {
+	return runCode( t, getCode( heading ), globals, result );
 }
 
 /**
@@ -395,5 +407,10 @@ tape( 'readme: API', function test( t ) {
 tape( 'readme: the TypeScript example is the one which `npm run test:types` checks', function test( t ) {
 	var code = fs.readFileSync( require.resolve( './../docs/types/readme.ts' ), 'utf8' );
 	t.strictEqual( README.match( RE_TYPESCRIPT )[ 1 ], code, 'is the same code' );
+	t.end();
+});
+
+tape( 'examples: `examples/index.js` prints the values shown in its comments', function test( t ) {
+	runCode( t, fs.readFileSync( require.resolve( './../examples/index.js' ), 'utf8' ), {}, 'null' );
 	t.end();
 });
