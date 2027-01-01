@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "lint": "eslint .",
-    "test": "npm run lint && npm test --workspaces --if-present"
+    "jsdoc": "node ./scripts/check_jsdoc.js",
+    "test": "npm run lint && npm run jsdoc && npm test --workspaces --if-present"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.1.2",
