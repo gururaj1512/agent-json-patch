@@ -3,9 +3,8 @@
 // MODULES //
 
 var formatPointer = require( './engine.js' ).formatPointer;
-var hasPatternBelow = require( './has_pattern_below.js' );
 var AgentPatchError = require( './agent_patch_error.js' );
-var findKeyField = require( './find_key_field.js' );
+var canHoldList = require( './can_hold_list.js' );
 var isAllowed = require( './is_allowed.js' );
 
 
@@ -46,40 +45,6 @@ function checkAccess( tokens, patterns, code, reason ) {
 	if ( !isAllowed( tokens, patterns ) ) {
 		throw new AgentPatchError( code, formatPointer( tokens ), reason + '. ' + listAllowed( patterns ) );
 	}
-}
-
-/**
-* Tests if a path can be, or contain, an ID-based list.
-*
-* @private
-* @param {Array<string>} tokens - path tokens
-* @param {Array<Object>} lists - ID-based lists, from `parseArrayKeys`
-* @returns {boolean} boolean indicating if a path can hold an ID-based list
-*
-* @example
-* var lists = [
-*     {
-*         'pattern': [ 'cart', 'items' ],
-*         'field': 'id'
-*     }
-* ];
-*
-* var bool = canHoldList( [ 'cart' ], lists );
-* // returns true
-*
-* bool = canHoldList( [ 'cart', 'items', 'eggs' ], lists );
-* // returns false
-*/
-function canHoldList( tokens, lists ) {
-	var patterns;
-	var i;
-
-	patterns = [];
-
-	for ( i = 0; i < lists.length; i++ ) {
-		patterns.push( lists[ i ].pattern );
-	}
-	return findKeyField( tokens, lists ) !== null || hasPatternBelow( tokens, patterns );
 }
 
 

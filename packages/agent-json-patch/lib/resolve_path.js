@@ -5,31 +5,8 @@
 var formatPointer = require( './engine.js' ).formatPointer;
 var AgentPatchError = require( './agent_patch_error.js' );
 var findKeyField = require( './find_key_field.js' );
+var getChild = require( './get_child.js' );
 var getIds = require( './get_ids.js' );
-
-
-// FUNCTIONS //
-
-/**
-* Returns the value of a property or array position.
-*
-* @private
-* @param {*} container - value to read from
-* @param {string} token - property key or array position
-* @returns {*} value, or `undefined` if there is none
-*
-* @example
-* var value = getChild( [ 'a', 'b' ], '1' );
-* // returns 'b'
-*
-* value = getChild( null, '0' );
-* // returns undefined
-*/
-function getChild( container, token ) {
-	if ( typeof container === 'object' && container !== null && Object.hasOwn( container, token ) ) {
-		return container[ token ];
-	}
-}
 
 
 // MAIN //
