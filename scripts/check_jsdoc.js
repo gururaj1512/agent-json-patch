@@ -103,7 +103,9 @@ function checkTags( block, params, body ) {
 	if ( /\bthrow /.test( body ) && !block.includes( '@throws {' ) ) {
 		out.push( 'has no `@throws`' );
 	}
-	if ( examples.length === 0 ) {
+
+	// A function inside another one needs no example, as it cannot run alone:
+	if ( examples.length === 0 && !block.includes( '\n\t*' ) ) {
 		out.push( 'has no `@example`' );
 	}
 

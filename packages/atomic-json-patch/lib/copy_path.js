@@ -12,26 +12,13 @@ var isObject = require( './is_object.js' );
 /**
 * Copies an array or object, but not the values inside it.
 *
-* ## Notes
-*
-* -   Keeps a `__proto__` key as ordinary data.
-*
 * @private
 * @param {*} value - value to copy
 * @returns {*} copy, or the value itself if it is not an array or object
 *
 * @example
-* var arr = [ 1, 2 ];
-*
-* var copy = copyContainer( arr );
+* var copy = copyContainer( [ 1, 2 ] );
 * // returns [ 1, 2 ]
-*
-* var bool = ( copy === arr );
-* // returns false
-*
-* @example
-* var value = copyContainer( 'a' );
-* // returns 'a'
 */
 function copyContainer( value ) {
 	if ( Array.isArray( value ) ) {
@@ -56,29 +43,18 @@ function copyContainer( value ) {
 *
 * -   Everything outside the path is shared with the original document.
 * -   Does not check the last token, as `add` may create it.
-* -   Tokens must not be `__proto__`, `constructor` or `prototype`.
 *
 * @private
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens, with at least one token
 * @throws {PatchError} every token except the last one must exist
-* @throws {PatchError} parent of the last token must be an array or object
-* @returns {Object} new document (`document`), and the array or object in it which holds the last token (`parent`)
+* @returns {Object} new document (`document`), and the parent of the last token (`parent`)
 *
 * @example
-* var document = {
-*     'tags': [ 'draft' ]
-* };
+* var copy = copyPath( [ [ 'a' ], 'b' ], [ '0', '-' ] );
 *
-* var copy = copyPath( document, [ 'tags', '-' ] );
-*
-* copy.parent.push( 'sales' );
-*
-* var tags = copy.document.tags;
-* // returns [ 'draft', 'sales' ]
-*
-* tags = document.tags;
-* // returns [ 'draft' ]
+* var parent = copy.parent;
+* // returns [ 'a' ]
 */
 function copyPath( document, tokens ) {
 	var parent;

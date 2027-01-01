@@ -20,8 +20,6 @@ var MAX_DEPTH = 1000;
 * @private
 * @param {Array} arr - array to copy
 * @param {PositiveInteger} depth - level of the array, counting from 1
-* @throws {PatchError} numbers must be finite
-* @throws {PatchError} must not have more than 1,000 nested arrays and objects
 * @throws {PatchError} must contain only JSON values
 * @returns {Array} copy
 *
@@ -44,27 +42,19 @@ function copyArray( arr, depth ) {
 /**
 * Copies an object and everything inside it.
 *
-* ## Notes
-*
-* -   Leaves out undefined properties, as in `JSON.stringify`.
-* -   Keeps a `__proto__` key as ordinary data.
-*
 * @private
 * @param {Object} obj - object to copy
 * @param {PositiveInteger} depth - level of the object, counting from 1
-* @throws {PatchError} numbers must be finite
-* @throws {PatchError} must not have more than 1,000 nested arrays and objects
 * @throws {PatchError} must contain only JSON values
-* @returns {Object} copy
+* @returns {Object} copy, without undefined properties
 *
 * @example
 * var obj = {
-*     'a': [ 1 ],
+*     'a': 1,
 *     'b': void 0
 * };
-*
 * var copy = copyObject( obj, 1 );
-* // returns { 'a': [ 1 ] }
+* // returns { 'a': 1 }
 */
 function copyObject( obj, depth ) {
 	var entries;
@@ -91,22 +81,15 @@ function copyObject( obj, depth ) {
 /**
 * Copies a value at a given level.
 *
-* ## Notes
-*
-* -   Calls itself for every value inside an array or object, one level deeper each time.
-* -   The limit on levels also stops values which contain themselves.
-*
 * @private
 * @param {*} value - value to copy
 * @param {PositiveInteger} depth - level of the value, counting from 1
-* @throws {PatchError} numbers must be finite
-* @throws {PatchError} must not have more than 1,000 nested arrays and objects
-* @throws {PatchError} must contain only JSON values
+* @throws {PatchError} must provide a JSON value
 * @returns {*} copy
 *
 * @example
-* var value = copy( [ 1, 'a', null ], 1 );
-* // returns [ 1, 'a', null ]
+* var value = copy( [ 1, 'a' ], 1 );
+* // returns [ 1, 'a' ]
 */
 function copy( value, depth ) {
 	if ( value === null || typeof value === 'string' || typeof value === 'boolean' ) {
@@ -135,11 +118,6 @@ function copy( value, depth ) {
 
 /**
 * Copies a JSON value.
-*
-* ## Notes
-*
-* -   Leaves out undefined properties of objects, as in `JSON.stringify`.
-* -   The errors have no path, as this function does not know where the value will be added.
 *
 * @private
 * @param {*} value - value to copy

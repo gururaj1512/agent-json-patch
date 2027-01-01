@@ -29,9 +29,6 @@ var RE_SLASH = /\//g;
 *
 * bool = isStringArray( [ 'a', 0 ] );
 * // returns false
-*
-* bool = isStringArray( 'a' );
-* // returns false
 */
 function isStringArray( value ) {
 	var i;
@@ -54,11 +51,6 @@ function isStringArray( value ) {
 /**
 * Joins reference tokens into a JSON Pointer (RFC 6901, section 3).
 *
-* ## Notes
-*
-* -   Encodes `~` as `~0` and `/` as `~1`.
-* -   Returns an empty string, which refers to the whole document, if there are no tokens.
-*
 * @param {Array<string>} tokens - reference tokens
 * @throws {PatchError} must provide an array of strings
 * @returns {string} JSON Pointer
@@ -66,10 +58,6 @@ function isStringArray( value ) {
 * @example
 * var pointer = formatPointer( [ 'a/b', '0' ] );
 * // returns '/a~1b/0'
-*
-* @example
-* var pointer = formatPointer( [] );
-* // returns ''
 */
 function formatPointer( tokens ) {
 	var pointer;

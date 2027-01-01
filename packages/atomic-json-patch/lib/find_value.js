@@ -14,21 +14,16 @@ var hasToken = require( './has_token.js' );
 * ## Notes
 *
 * -   Returns the value itself, not a copy.
-* -   Returns the whole document if there are no tokens.
 *
 * @private
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens
 * @throws {PatchError} path must exist
-* @returns {*} value at the path
+* @returns {*} value
 *
 * @example
-* var document = {
-*     'tags': [ 'draft', 'sales' ]
-* };
-*
-* var value = findValue( document, [ 'tags', '1' ] );
-* // returns 'sales'
+* var value = findValue( [ 'a', 'b' ], [ '1' ] );
+* // returns 'b'
 */
 function findValue( document, tokens ) {
 	var value;

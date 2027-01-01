@@ -15,12 +15,10 @@ var isObject = require( './is_object.js' );
 * @returns {Array<string>} keys
 *
 * @example
-* var obj = {
+* var keys = definedKeys({
 *     'a': 1,
 *     'b': void 0
-* };
-*
-* var keys = definedKeys( obj );
+* });
 * // returns [ 'a' ]
 */
 function definedKeys( obj ) {
@@ -32,11 +30,6 @@ function definedKeys( obj ) {
 	* @private
 	* @param {string} key - property key
 	* @returns {boolean} boolean indicating if a property is defined
-	*
-	* @example
-	* // If `obj` is `{ 'a': 1, 'b': void 0 }`:
-	* var bool = isDefined( 'b' );
-	* // returns false
 	*/
 	function isDefined( key ) {
 		return obj[ key ] !== void 0;
@@ -52,10 +45,7 @@ function definedKeys( obj ) {
 * @returns {boolean} boolean indicating if the arrays are equal
 *
 * @example
-* var bool = isEqualArray( [ 1, [ 2 ] ], [ 1, [ 2 ] ] );
-* // returns true
-*
-* bool = isEqualArray( [ 1, 2 ], [ 2, 1 ] );
+* var bool = isEqualArray( [ 1, 2 ], [ 2, 1 ] );
 * // returns false
 */
 function isEqualArray( a, b ) {
@@ -76,29 +66,16 @@ function isEqualArray( a, b ) {
 /**
 * Tests if two objects have equal properties in any order.
 *
-* ## Notes
-*
-* -   An undefined property counts as absent.
-*
 * @private
 * @param {Object} a - first object
 * @param {Object} b - second object
 * @returns {boolean} boolean indicating if the objects are equal
 *
 * @example
-* var a = {
-*     'x': 1,
-*     'y': 2
+* var obj = {
+*     'a': 1
 * };
-* var b = {
-*     'y': 2,
-*     'x': 1
-* };
-*
-* var bool = isEqualObject( a, b );
-* // returns true
-*
-* bool = isEqualObject( a, {} );
+* var bool = isEqualObject( obj, {} );
 * // returns false
 */
 function isEqualObject( a, b ) {
@@ -130,8 +107,6 @@ function isEqualObject( a, b ) {
 *
 * ## Notes
 *
-* -   The order of array items matters, but the order of object keys does not.
-* -   An undefined property counts as absent.
 * -   Never goes deeper than the less nested value, so comparing with a copied patch value cannot overflow the call stack.
 *
 * @private
@@ -143,8 +118,7 @@ function isEqualObject( a, b ) {
 * var bool = isEqual( [ 1, 2 ], [ 1, 2 ] );
 * // returns true
 *
-* @example
-* var bool = isEqual( [ 1, 2 ], [ 2, 1 ] );
+* bool = isEqual( [ 1, 2 ], [ 2, 1 ] );
 * // returns false
 */
 function isEqual( a, b ) {

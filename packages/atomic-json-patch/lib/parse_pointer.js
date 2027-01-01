@@ -35,10 +35,6 @@ var RE_ESCAPED_TILDE = /~0/g;
 * @example
 * var tokens = parsePointer( '/a~1b/0' );
 * // returns [ 'a/b', '0' ]
-*
-* @example
-* var tokens = parsePointer( '' );
-* // returns []
 */
 function parsePointer( pointer ) {
 	var tokens;

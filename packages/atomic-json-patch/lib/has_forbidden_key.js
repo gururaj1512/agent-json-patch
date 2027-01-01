@@ -11,10 +11,6 @@ var FORBIDDEN_KEYS = [ '__proto__', 'constructor', 'prototype' ];
 /**
 * Tests if a path contains a key which is not allowed in a path.
 *
-* ## Notes
-*
-* -   The forbidden keys are `__proto__`, `constructor` and `prototype`. Writing to them could change the prototype of other objects.
-*
 * @private
 * @param {Array<string>} tokens - reference tokens
 * @returns {boolean} boolean indicating if a path contains a forbidden key
@@ -23,8 +19,7 @@ var FORBIDDEN_KEYS = [ '__proto__', 'constructor', 'prototype' ];
 * var bool = hasForbiddenKey( [ 'a', '__proto__' ] );
 * // returns true
 *
-* @example
-* var bool = hasForbiddenKey( [ 'a', 'b' ] );
+* bool = hasForbiddenKey( [ 'a', 'b' ] );
 * // returns false
 */
 function hasForbiddenKey( tokens ) {

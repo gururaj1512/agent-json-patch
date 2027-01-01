@@ -17,7 +17,6 @@ var findValue = require( './find_value.js' );
 * ## Notes
 *
 * -   Returns the value itself, not a copy.
-* -   Throws an error if the path does not exist, so that a missing value cannot be mistaken for a real one.
 *
 * @param {*} document - JSON document
 * @param {string} pointer - JSON Pointer
@@ -25,15 +24,11 @@ var findValue = require( './find_value.js' );
 * @throws {PatchError} second argument must be a valid JSON Pointer
 * @throws {PatchError} pointer must not contain a forbidden key
 * @throws {PatchError} path must exist
-* @returns {*} value at the pointer
+* @returns {*} value
 *
 * @example
-* var document = {
-*     'tags': [ 'draft', 'sales' ]
-* };
-*
-* var value = getValue( document, '/tags/1' );
-* // returns 'sales'
+* var value = getValue( [ 'a', 'b' ], '/1' );
+* // returns 'b'
 */
 function getValue( document, pointer ) {
 	var tokens;

@@ -13,11 +13,6 @@ var isEqual = require( './is_equal.js' );
 /**
 * Tests that a value in a document equals an expected value (RFC 6902, section 4.6).
 *
-* ## Notes
-*
-* -   The order of array items matters, but the order of object keys does not.
-* -   Returns the same document and nothing to undo, so that every operation returns the same kind of result.
-*
 * @private
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens
@@ -31,9 +26,6 @@ var isEqual = require( './is_equal.js' );
 *
 * var document = result.document;
 * // returns [ 'a', 'b' ]
-*
-* var undo = result.undo;
-* // returns []
 */
 function testValue( document, tokens, value ) {
 	if ( !isEqual( findValue( document, tokens ), value ) ) {

@@ -15,7 +15,6 @@ var isIndex = require( './is_index.js' );
 *
 * -   Ignores inherited properties, such as `toString`, and array properties, such as `length`.
 * -   An undefined property counts as absent.
-* -   Returns `false` for `-`, as it refers to the position after the last item (RFC 6901, section 4).
 *
 * @private
 * @param {*} container - value to search
@@ -26,8 +25,7 @@ var isIndex = require( './is_index.js' );
 * var bool = hasToken( [ 'a', 'b' ], '1' );
 * // returns true
 *
-* @example
-* var bool = hasToken( [ 'a', 'b' ], '01' );
+* bool = hasToken( [ 'a', 'b' ], '01' );
 * // returns false
 */
 function hasToken( container, token ) {
