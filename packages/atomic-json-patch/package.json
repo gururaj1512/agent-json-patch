@@ -1,6 +1,6 @@
 {
   "name": "atomic-json-patch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Apply a JSON Patch (RFC 6902) completely or not at all, and get a patch that undoes it.",
   "license": "MIT",
   "author": "Gururaj Gurram",

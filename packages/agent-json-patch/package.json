@@ -1,6 +1,6 @@
 {
   "name": "agent-json-patch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Safe JSON Patch (RFC 6902) for AI agents: path permissions, stable array IDs, validation and undo.",
   "license": "MIT",
   "author": "Gururaj Gurram",
