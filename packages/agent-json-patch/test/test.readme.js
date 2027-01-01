@@ -19,6 +19,9 @@ var RE_CODE_BLOCK = /^```js\n([\s\S]*?)^```$/gm;
 // Matches the first block of plain text:
 var RE_TEXT_BLOCK = /^```text\n([\s\S]*?)\n```$/m;
 
+// Matches the TypeScript code block:
+var RE_TYPESCRIPT = /^```typescript\n([\s\S]*?)^```$/m;
+
 // Matches every comment which shows an expected value:
 var RE_EXPECTED = /\/[/*] (?:=>|returns)/g;
 
@@ -386,5 +389,11 @@ tape( 'readme: version check', function test( t ) {
 
 tape( 'readme: API', function test( t ) {
 	runSection( t, 'API', {}, 'null' );
+	t.end();
+});
+
+tape( 'readme: the TypeScript example is the one which `npm run test:types` checks', function test( t ) {
+	var code = fs.readFileSync( require.resolve( './../docs/types/readme.ts' ), 'utf8' );
+	t.strictEqual( README.match( RE_TYPESCRIPT )[ 1 ], code, 'is the same code' );
 	t.end();
 });

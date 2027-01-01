@@ -674,6 +674,55 @@ A bad patch never throws. `createView` and `safeApply` throw only for mistakes t
 - `validate` is not a function, throws an error, or returns something other than a list of problems.
 - Two paths in `arrayKeys` can match the same list, but name different ID fields.
 
+## TypeScript
+
+Types are included.
+
+- **The patch can have any type,** because it comes from a model. `safeApply` checks it. To let TypeScript check a patch you write yourself, declare it as `Patch`.
+- **Check or cast the view and the new state.** Their type is `unknown`, as a patch can change the shape of the state.
+- **Declare shared options as `Options`.** TypeScript then reports a wrong option name, or only one of the two versions.
+
+```typescript
+import { formatErrors, safeApply } from 'agent-json-patch';
+import type { Options, Problem } from 'agent-json-patch';
+
+interface Chart {
+    title: string;
+}
+
+function validate( next: Chart ): Array<Problem> {
+    if ( typeof next.title === 'string' ) {
+        return [];
+    }
+    return [
+        {
+            'path': '/title',
+            'message': 'must be text'
+        }
+    ];
+}
+
+const chart: Chart = {
+    'title': 'Chart'
+};
+const options: Options = {
+    'read': [ '/title' ],
+    'write': [ '/title' ],
+    'validate': validate
+};
+
+// The text which the model returned:
+const reply = '[ { "op": "replace", "path": "/title", "value": "Sales chart" } ]';
+
+const result = safeApply( chart, JSON.parse( reply ), options );
+
+if ( result.ok ) {
+    const newChart = result.state as Chart;
+} else {
+    const feedback = formatErrors( result.errors );
+}
+```
+
 ## When to use it
 
 **A good fit:** AI assistants in workflow, form, page or dashboard builders; agent memory stored as JSON; and shared agent state, such as [AG-UI](https://docs.ag-ui.com/concepts/state) state updates.

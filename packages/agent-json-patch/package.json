@@ -13,11 +13,14 @@
   "homepage": "https://github.com/gururaj1512/agent-json-patch/tree/main/packages/agent-json-patch#readme",
   "bugs": "https://github.com/gururaj1512/agent-json-patch/issues",
   "main": "./lib/index.js",
+  "types": "./docs/types/index.d.ts",
   "files": [
+    "docs/types/index.d.ts",
     "lib"
   ],
   "scripts": {
-    "test": "npm run test:unit",
+    "test": "npm run test:unit && npm run test:types",
+    "test:types": "tsc --project ./docs/types",
     "test:unit": "tape \"test/*\""
   },
   "engines": {
@@ -27,6 +30,7 @@
     "atomic-json-patch": "^0.1.0"
   },
   "devDependencies": {
-    "tape": "^5.12.0"
+    "tape": "^5.12.0",
+    "typescript": "^7.1.2"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "strict": true,
+    "target": "es2022",
+    "types": []
+  },
+  "files": [
+    "readme.ts",
+    "test.ts"
+  ]
+}
