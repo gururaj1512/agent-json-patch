@@ -2,6 +2,8 @@
 
 **Apply a JSON Patch completely or not at all, and get a patch that undoes it.**
 
+[![npm version](https://img.shields.io/npm/v/atomic-json-patch)](https://www.npmjs.com/package/atomic-json-patch) [![license](https://img.shields.io/npm/l/atomic-json-patch)](LICENSE)
+
 A small [JSON Patch (RFC 6902)](https://www.rfc-editor.org/rfc/rfc6902) library for JavaScript and TypeScript.
 
 - **All or nothing:** If one operation fails, nothing is applied.
@@ -10,7 +12,7 @@ A small [JSON Patch (RFC 6902)](https://www.rfc-editor.org/rfc/rfc6902) library 
 - **Clear errors:** A failed patch returns a code, a position, a path and a message.
 - **Small:** It has no dependencies.
 
-[Install](#install) · [Quick start](#quick-start) · [API](#api) · [TypeScript](#typescript) · [Good to know](#good-to-know) · [RFC rules](#rfc-rules) · [Alternatives](#alternatives)
+[Install](#install) · [Quick start](#quick-start) · [API](#api) · [Reference](#reference) · [TypeScript](#typescript) · [Behavior in detail](#behavior-in-detail) · [Performance](#performance) · [Alternatives](#alternatives)
 
 ## Install
 
@@ -127,10 +129,10 @@ console.log( failed );
 
 | Function | What it does |
 | --- | --- |
-| `apply( document, patch )` | Applies a patch, and returns the new document and an undo patch |
-| `getValue( document, pointer )` | Returns the value at a path |
-| `parsePointer( pointer )` | Splits a path into its parts |
-| `formatPointer( tokens )` | Joins the parts of a path |
+| [`apply( document, patch )`](#apply-document-patch-) | Applies a patch, and returns the new document and an undo patch |
+| [`getValue( document, pointer )`](#getvalue-document-pointer-) | Returns the value at a path |
+| [`parsePointer( pointer )`](#parsepointer-pointer-) | Splits a path into its parts |
+| [`formatPointer( tokens )`](#formatpointer-tokens-) | Joins the parts of a path |
 
 ### `apply( document, patch )`
 
@@ -159,40 +161,6 @@ The whole patch is checked first. Then the operations run in order. The result a
 | `errors[ 0 ].message` | A short reason, without values from your document or patch |
 
 `apply` throws only if `document` itself is not a JSON value, such as `undefined`. The error is a [`PatchError`](#patcherror).
-
-### Operations
-
-| `op` | Other fields | What it does |
-| --- | --- | --- |
-| `add` | `path`, `value` | Inserts into an array, or sets a property, even if it already exists |
-| `remove` | `path` | Removes a value |
-| `replace` | `path`, `value` | Replaces a value that exists |
-| `move` | `from`, `path` | Removes the value at `from`, then adds it at `path` |
-| `copy` | `from`, `path` | Adds the value at `from` to `path` as well |
-| `test` | `path`, `value` | Fails the patch if the values are not equal |
-
-### Paths
-
-`path` and `from` are [JSON Pointers (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901):
-
-| Path | Refers to |
-| --- | --- |
-| `''` | The whole document |
-| `/tags` | The property `tags` |
-| `/tags/0` | The first item of `tags` |
-| `/tags/-` | The position after the last item, for adding |
-| `/a~1b` | The property `a/b`, as `~1` stands for `/` |
-| `/a~0b` | The property `a~b`, as `~0` stands for `~` |
-
-### Error codes
-
-| Code | Meaning |
-| --- | --- |
-| `INVALID_PATCH` | The patch is malformed, uses a forbidden key in a path, moves a value into itself, or removes the whole document |
-| `INVALID_POINTER` | A path is not a valid JSON Pointer, or has a forbidden key in `getValue` |
-| `NOT_FOUND` | The path does not exist, or an array position is out of range |
-| `TEST_FAILED` | A `test` operation did not match |
-| `INVALID_DOCUMENT` | The document is not a JSON value. This error is always thrown |
 
 ### `getValue( document, pointer )`
 
@@ -256,6 +224,42 @@ try {
 }
 ```
 
+## Reference
+
+### Operations
+
+| `op` | Other fields | What it does |
+| --- | --- | --- |
+| `add` | `path`, `value` | Inserts into an array, or sets a property, even if it already exists |
+| `remove` | `path` | Removes a value |
+| `replace` | `path`, `value` | Replaces a value that exists |
+| `move` | `from`, `path` | Removes the value at `from`, then adds it at `path` |
+| `copy` | `from`, `path` | Adds the value at `from` to `path` as well |
+| `test` | `path`, `value` | Fails the patch if the values are not equal |
+
+### Paths
+
+`path` and `from` are [JSON Pointers (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901):
+
+| Path | Refers to |
+| --- | --- |
+| `''` | The whole document |
+| `/tags` | The property `tags` |
+| `/tags/0` | The first item of `tags` |
+| `/tags/-` | The position after the last item, for adding |
+| `/a~1b` | The property `a/b`, as `~1` stands for `/` |
+| `/a~0b` | The property `a~b`, as `~0` stands for `~` |
+
+### Error codes
+
+| Code | Meaning |
+| --- | --- |
+| `INVALID_PATCH` | The patch is malformed, uses a forbidden key in a path, moves a value into itself, or removes the whole document |
+| `INVALID_POINTER` | A path is not a valid JSON Pointer, or has a forbidden key in `getValue` |
+| `NOT_FOUND` | The path does not exist, or an array position is out of range |
+| `TEST_FAILED` | A `test` operation did not match |
+| `INVALID_DOCUMENT` | The document is not a JSON value. This error is always thrown |
+
 ## TypeScript
 
 Types are included.
@@ -288,9 +292,9 @@ if ( result.ok ) {
 }
 ```
 
-## Good to know
+## Behavior in detail
 
-### Sharing
+### Shared values
 
 - The new document and the undo patch share values with your document, so don't edit any of them in place.
 - Frozen documents work, and patch values are copied.
@@ -300,29 +304,41 @@ if ( result.ok ) {
 
 - It works only on the exact document that `apply` returned.
 - It restores the values, but the order of keys may differ.
-- It can fail if the patch removed a value that `apply` rejects in a patch, as listed below.
+- It can fail if the patch removed a value that `apply` rejects in a patch, such as a `Date`.
 
-### Values that are not JSON
+### Differences from the RFCs
 
-- A property that is `undefined` counts as absent.
-- Patch values are rejected if they contain `NaN`, a `Date`, a function or an `undefined` array item, or are more than 1,000 levels deep.
-
-### Untrusted and large patches
-
-- Limit untrusted patches yourself. A few `copy` operations can make a document, or its undo patch, huge.
-- Thousands of changes to one large array or object are slow, because every change copies the arrays and objects along its path.
-
-## RFC rules
-
-Every rule of RFC 6901 and RFC 6902 that can be checked on parsed JSON has a test. These are the differences:
+Every rule of RFC 6901 and RFC 6902 that can be checked on parsed JSON has a test, and all 91 cases of the [community test suite](https://www.npmjs.com/package/json-patch-test-suite) pass. These are the differences:
 
 | Case | What happens |
 | --- | --- |
 | `__proto__`, `constructor` or `prototype` in a path | Rejected for safety. Inside values, they are kept as plain data |
 | Removing the whole document | Rejected, but the path `''` can be replaced |
+| Patch values with `NaN`, a `Date`, a function or an `undefined` array item | Rejected, as they are not JSON. A property that is `undefined` counts as absent |
 | Patch values more than 1,000 levels deep | Rejected |
 | Duplicate keys in JSON text | Can't be detected, because `JSON.parse` keeps only the last one |
 | URI fragments, such as `#/a` | Not supported |
+
+### Patches you don't trust
+
+`apply` checks that a patch is valid, but not that it is a good idea. A few `copy` operations can make a document, or its undo patch, huge. So set your own limits, or use [`agent-json-patch`](https://www.npmjs.com/package/agent-json-patch).
+
+This matters most if an AI model writes the patch. We let four open models edit a grocery order with this package, in 96 runs. Every saved patch was valid, but 43 runs changed the wrong thing, and 7 changed something forbidden. With `agent-json-patch`, it was 3 and 0. The [test and its limits](https://github.com/gururaj1512/agent-json-patch/blob/main/demo/README.md) are in the repository.
+
+## Performance
+
+These are rounded times on Node.js 22, from `npm run benchmark`:
+
+| Patch | Time |
+| --- | --- |
+| 1 change, list of 10 items | 0.001 ms |
+| 1 change, list of 10,000 items | 0.008 ms |
+| 100 changes, list of 1,000 items | 0.2 ms |
+| 1,000 changes, list of 1,000 items | 3 ms |
+| 10,000 changes, list of 10,000 items | 140 ms |
+| 10,000 new items in one list | 280 ms |
+
+Thousands of changes to one large list or object are slow, because every change copies the lists and objects along its path. We [chose this](https://github.com/gururaj1512/agent-json-patch/blob/main/docs/decisions.md#simple-code-before-speed-for-huge-patches) to keep the code simple.
 
 ## Alternatives
 
