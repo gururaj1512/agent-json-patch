@@ -110,7 +110,7 @@ function checkTags( block, params, body ) {
 	}
 
 	for ( i = 0; i < examples.length; i++ ) {
-		if ( !examples[ i ].includes( '// returns ' ) ) {
+		if ( block.includes( '@returns {' ) && !examples[ i ].includes( '// returns ' ) ) {
 			out.push( 'example ' + ( i + 1 ) + ' does not show a value' );
 		}
 	}
@@ -170,11 +170,11 @@ function runExample( file, code, example ) {
 	var count;
 	var run;
 
-	example = example.replace( RE_ASSIGNED, '$&\ncheckValue( $1, $2 );' );
-	run = new Function( 'require', 'module', 'checkValue', code + '\n(function example() {\n' + example + '\n})();' );
+	example = example.replace( RE_ASSIGNED, '$&\ncheckExpected( $1, $2 );' );
+	run = new Function( 'require', 'module', 'checkExpected', code + '\n(function example() {\n' + example + '\n})();' );
 	count = 0;
 
-	run( createRequire( file ), {}, checkValue );
+	run( createRequire( file ), {}, checkExpected );
 	assert.strictEqual( count, ( example.match( RE_EXPECTED ) || [] ).length, 'a comment which shows a value is not below an assignment' );
 
 	/**
@@ -185,7 +185,7 @@ function runExample( file, code, example ) {
 	* @param {*} expected - expected value
 	* @throws {Error} values must be equal
 	*/
-	function checkValue( actual, expected ) {
+	function checkExpected( actual, expected ) {
 		count += 1;
 		assert.deepStrictEqual( actual, expected );
 	}

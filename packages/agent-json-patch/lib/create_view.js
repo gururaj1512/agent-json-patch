@@ -7,15 +7,11 @@ var hasPatternBelow = require( './has_pattern_below.js' );
 var AgentPatchError = require( './agent_patch_error.js' );
 var parseOptions = require( './parse_options.js' );
 var findKeyField = require( './find_key_field.js' );
+var MAX_DEPTH = require( './max_depth.js' );
 var isAllowed = require( './is_allowed.js' );
 var isObject = require( './is_object.js' );
+var isScalar = require( './is_scalar.js' );
 var getIds = require( './get_ids.js' );
-
-
-// VARIABLES //
-
-// Low enough to never overflow the call stack. It also stops values which contain themselves:
-var MAX_DEPTH = 1000;
 
 
 // FUNCTIONS //
@@ -139,7 +135,7 @@ function copyReadable( value, tokens, options ) {
 	if ( isObject( value ) ) {
 		return copyEntries( Object.keys( value ), Object.values( value ), tokens, options );
 	}
-	if ( value === null || typeof value === 'string' || typeof value === 'boolean' || Number.isFinite( value ) ) {
+	if ( isScalar( value ) ) {
 		// If only something below is readable, there is nothing to show, as this value has nothing inside:
 		return ( isReadable ) ? value : void 0;
 	}
