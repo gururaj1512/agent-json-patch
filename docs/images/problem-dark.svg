@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" width="900" height="452" role="img">
+<title>A customer writes: remove the milk and make it 12 eggs. With a plain JSON Patch, the positions move up after the milk is removed, so the rice becomes 12. With agent-json-patch, the eggs become 12.</title>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", sans-serif;font-size:14px;fill:#efefef}.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12.5px}.muted{fill:#9ba1a8}.small{font-size:12px}.big{font-size:17px}.bold{font-weight:600}.middle{text-anchor:middle}.end{text-anchor:end}.onfill{fill:#ffffff;font-weight:600}.ondark{fill:#0b0b0b;font-weight:600}.rule{stroke:#30363d;stroke-width:1;fill:none}.arrow{stroke:#9ba1a8;stroke-width:1.5;fill:none}.tip{fill:#9ba1a8}.box{fill:#161b22;stroke:#30363d}.f-surface{fill:#0d1117}.f-card{fill:#161b22}.f-line{fill:#30363d}.f-text{fill:#efefef}.f-muted{fill:#9ba1a8}.f-good{fill:#0aac23}.f-goodwash{fill:#10301a}.f-neutral{fill:#6e7681}.f-warning{fill:#fbb315}.f-critical{fill:#dc3c3d}.f-badwash{fill:#3a1a1d}.f-accent{fill:#338ced}.f-accentwash{fill:#13294a}.f-rewrite{fill:#00a888}.f-patch{fill:#e76624}.f-agent{fill:#338ced}.gone{opacity:0}.up{transform:translateY(-44px)}.before{opacity:0}@media (prefers-reduced-motion:no-preference){.gone{animation:gone 12s infinite}.up{animation:up 12s infinite ease-in-out}.before{animation:before 12s infinite}.after{animation:after 12s infinite}.first{animation:first 12s infinite}.second{animation:after 12s infinite}}@keyframes gone{0%,18%{opacity:1}24%,97%{opacity:0}100%{opacity:1}}@keyframes up{0%,24%{transform:translateY(0)}32%,97%{transform:translateY(-44px)}100%{transform:translateY(0)}}@keyframes before{0%,48%{opacity:1}52%,97%{opacity:0}100%{opacity:1}}@keyframes after{0%,48%{opacity:0}52%,97%{opacity:1}100%{opacity:0}}@keyframes first{0%,12%{opacity:0}15%,40%{opacity:1}45%,100%{opacity:0}}.first{opacity:0}</style>
+<rect x="0" y="0" width="900" height="452" rx="0" class="f-surface"></rect>
+<text x="450" y="34" class="bold big middle">Customer: “Remove the milk and make it 12 eggs.”</text>
+<rect x="0.5" y="58.5" width="437" height="392" rx="10" class="box"></rect>
+<text x="20" y="86" class="bold big">Plain JSON Patch</text>
+<g class="first"><rect x="12" y="100" width="414" height="28" rx="6" class="f-accentwash"></rect></g>
+<g class="second"><rect x="12" y="130" width="414" height="28" rx="6" class="f-accentwash"></rect></g>
+<text x="20" y="119" class="mono">1. remove   /order/items/0</text>
+<text x="20" y="149" class="mono">2. replace  /order/items/2/qty  12</text>
+<path d="M20 172H418" class="rule"></path>
+<text x="32" y="196" class="small muted">Position</text>
+<text x="130" y="196" class="small muted">Item</text>
+<text x="406" y="196" class="small muted end">Quantity</text>
+<g class="gone"><rect x="20" y="216" width="398" height="38" rx="6" class="f-surface"></rect><text x="130" y="240" class="">milk</text><text x="406" y="240" class="end">1</text></g>
+<g class="up"><rect x="20" y="260" width="398" height="38" rx="6" class="f-surface"></rect><text x="130" y="284" class="">bread</text><text x="406" y="284" class="end">2</text></g>
+<g class="up"><rect x="20" y="304" width="398" height="38" rx="6" class="f-surface"></rect><text x="130" y="328" class="">eggs</text><text x="406" y="328" class="end">6</text></g>
+<g class="up"><rect x="20" y="348" width="398" height="38" rx="6" class="f-surface"></rect><text x="130" y="372" class="">rice</text><g class="after"><rect x="20" y="348" width="398" height="38" rx="6" class="f-badwash"></rect><text x="130" y="372" class="bold">rice</text><text x="406" y="372" class="bold end">12</text></g><g class="before"><text x="406" y="372" class="end">1</text></g></g>
+<g class=""><text x="32" y="240" class="mono muted">0</text></g>
+<g class=""><text x="32" y="284" class="mono muted">1</text></g>
+<g class=""><text x="32" y="328" class="mono muted">2</text></g>
+<g class="gone"><text x="32" y="372" class="mono muted">3</text></g>
+<g class="after"><rect x="12" y="396" width="414" height="40" rx="8" class="f-badwash"></rect><rect x="23" y="405" width="22" height="22" rx="11" class="f-critical"></rect><path d="M30 412l8 8m0 -8l-8 8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><text x="54" y="421" class="bold">No error, but the customer gets 12 rice.</text></g>
+<rect x="462.5" y="58.5" width="437" height="392" rx="10" class="box"></rect>
+<text x="482" y="86" class="bold big">agent-json-patch</text>
+<g class="first"><rect x="474" y="100" width="414" height="28" rx="6" class="f-accentwash"></rect></g>
+<g class="second"><rect x="474" y="130" width="414" height="28" rx="6" class="f-accentwash"></rect></g>
+<text x="482" y="119" class="mono">1. remove   /order/items/milk</text>
+<text x="482" y="149" class="mono">2. replace  /order/items/eggs/qty  12</text>
+<path d="M482 172H880" class="rule"></path>
+<text x="494" y="196" class="small muted">ID</text>
+<text x="592" y="196" class="small muted">Item</text>
+<text x="868" y="196" class="small muted end">Quantity</text>
+<g class="gone"><rect x="482" y="216" width="398" height="38" rx="6" class="f-surface"></rect><text x="592" y="240" class="">milk</text><text x="868" y="240" class="end">1</text><text x="494" y="240" class="mono muted">milk</text></g>
+<g class="up"><rect x="482" y="260" width="398" height="38" rx="6" class="f-surface"></rect><text x="592" y="284" class="">bread</text><text x="868" y="284" class="end">2</text><text x="494" y="284" class="mono muted">bread</text></g>
+<g class="up"><rect x="482" y="304" width="398" height="38" rx="6" class="f-surface"></rect><text x="592" y="328" class="">eggs</text><g class="after"><rect x="482" y="304" width="398" height="38" rx="6" class="f-goodwash"></rect><text x="592" y="328" class="bold">eggs</text><text x="868" y="328" class="bold end">12</text></g><g class="before"><text x="868" y="328" class="end">6</text></g><text x="494" y="328" class="mono muted">eggs</text></g>
+<g class="up"><rect x="482" y="348" width="398" height="38" rx="6" class="f-surface"></rect><text x="592" y="372" class="">rice</text><text x="868" y="372" class="end">1</text><text x="494" y="372" class="mono muted">rice</text></g>
+<g class="after"><rect x="474" y="396" width="414" height="40" rx="8" class="f-goodwash"></rect><rect x="485" y="405" width="22" height="22" rx="11" class="f-good"></rect><path d="M491 416l4 4l7 -8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><text x="516" y="421" class="bold">The customer gets 12 eggs.</text></g>
+</svg>

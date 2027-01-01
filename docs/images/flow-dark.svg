@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 276" width="900" height="276" role="img">
+<title>Your data goes through createView to the model. The model writes a patch. safeApply checks it and returns the new data with an undo patch, or errors which go back to the model.</title>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", sans-serif;font-size:14px;fill:#efefef}.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12.5px}.muted{fill:#9ba1a8}.small{font-size:12px}.big{font-size:17px}.bold{font-weight:600}.middle{text-anchor:middle}.end{text-anchor:end}.onfill{fill:#ffffff;font-weight:600}.ondark{fill:#0b0b0b;font-weight:600}.rule{stroke:#30363d;stroke-width:1;fill:none}.arrow{stroke:#9ba1a8;stroke-width:1.5;fill:none}.tip{fill:#9ba1a8}.box{fill:#161b22;stroke:#30363d}.f-surface{fill:#0d1117}.f-card{fill:#161b22}.f-line{fill:#30363d}.f-text{fill:#efefef}.f-muted{fill:#9ba1a8}.f-good{fill:#0aac23}.f-goodwash{fill:#10301a}.f-neutral{fill:#6e7681}.f-warning{fill:#fbb315}.f-critical{fill:#dc3c3d}.f-badwash{fill:#3a1a1d}.f-accent{fill:#338ced}.f-accentwash{fill:#13294a}.f-rewrite{fill:#00a888}.f-patch{fill:#e76624}.f-agent{fill:#338ced}</style>
+<rect x="0" y="0" width="900" height="276" rx="0" class="f-surface"></rect>
+<rect x="1" y="24" width="196" height="148" rx="10" class="box"></rect>
+<rect x="15" y="64" width="168" height="26" rx="6" class="f-surface"></rect>
+<text x="15" y="51" class="bold">Your data</text>
+<text x="25" y="82" class="mono">state</text>
+<text x="15" y="116" class="small muted">Everything: the order,</text>
+<text x="15" y="134" class="small muted">the customer and</text>
+<text x="15" y="152" class="small muted">the payment</text>
+<path d="M202 98h20" class="arrow"></path><path d="M228 98l-8 -4.5v9z" class="tip"></path>
+<rect x="235" y="24" width="196" height="148" rx="10" class="box"></rect>
+<rect x="249" y="64" width="168" height="26" rx="6" class="f-accentwash"></rect>
+<text x="249" y="51" class="bold">What the model sees</text>
+<text x="259" y="82" class="mono">createView()</text>
+<text x="249" y="116" class="small muted">Only what you allow,</text>
+<text x="249" y="134" class="small muted">with IDs instead</text>
+<text x="249" y="152" class="small muted">of positions</text>
+<path d="M436 98h20" class="arrow"></path><path d="M462 98l-8 -4.5v9z" class="tip"></path>
+<rect x="469" y="24" width="196" height="148" rx="10" class="box"></rect>
+<rect x="483" y="64" width="168" height="26" rx="6" class="f-surface"></rect>
+<text x="483" y="51" class="bold">What the model writes</text>
+<text x="493" y="82" class="mono">JSON Patch</text>
+<text x="483" y="116" class="small muted">A short list of changes,</text>
+<text x="483" y="134" class="small muted">such as</text>
+<text x="483" y="152" class="small muted">/items/eggs/qty = 12</text>
+<path d="M670 98h20" class="arrow"></path><path d="M696 98l-8 -4.5v9z" class="tip"></path>
+<rect x="703" y="24" width="196" height="148" rx="10" class="box"></rect>
+<rect x="717" y="64" width="168" height="26" rx="6" class="f-accentwash"></rect>
+<text x="717" y="51" class="bold">What gets saved</text>
+<text x="727" y="82" class="mono">safeApply()</text>
+<text x="717" y="116" class="small muted">Checks permissions and</text>
+<text x="717" y="134" class="small muted">your own rules, then returns</text>
+<text x="717" y="152" class="small muted">new data and an undo patch</text>
+<path d="M801 176v36h-234v-26" class="arrow"></path>
+<path d="M567 177l-4.5 8h9z" class="tip"></path>
+<text x="684" y="234" class="small muted middle">If something is not allowed or not valid, nothing is saved,</text>
+<text x="684" y="252" class="small muted middle">and the model gets the reason so that it can try again.</text>
+<text x="1" y="234" class="small muted">Your full data stays on your server.</text>
+<text x="1" y="252" class="small muted">The model only gets the view.</text>
+</svg>

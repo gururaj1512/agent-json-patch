@@ -6,12 +6,16 @@
     "packages/*"
   ],
   "scripts": {
+    "demo": "node ./demo/index.js",
+    "demo:build": "node ./demo/build.js",
     "lint": "eslint .",
     "jsdoc": "node ./scripts/check_jsdoc.js",
-    "test": "npm run lint && npm run jsdoc && npm test --workspaces --if-present"
+    "test": "npm run lint && npm run jsdoc && npm test --workspaces --if-present && npm run test:demo",
+    "test:demo": "tape ./demo/test.js"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.1.2",
-    "eslint": "^10.17.0"
+    "eslint": "^10.17.0",
+    "tape": "^5.12.0"
   }
 }

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What happens when an AI edits an order? | agent-json-patch</title>
+    <meta name="description"
+        content="Compare three ways to let an AI model edit JSON, with the recorded answers of four real models.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <p class="template">This is only the template of the live page. To see the page with its data, open <a
+            href="../../docs/index.html">docs/index.html</a>. To update it, run <code>npm run demo:build</code>.</p>
+    <header class="top">
+        <div class="wrap bar">
+            <a class="brand" href="https://github.com/gururaj1512/agent-json-patch">agent-json-patch</a>
+            <nav aria-label="Project">
+                <a href="https://github.com/gururaj1512/agent-json-patch/tree/main/packages/agent-json-patch">Documentation</a>
+                <a href="https://www.npmjs.com/package/agent-json-patch">npm</a>
+                <a href="https://github.com/gururaj1512/agent-json-patch">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="intro">
+            <h1>What happens when an AI edits an order?</h1>
+            <p>An online shop lets an AI assistant change grocery orders. Four open models got the same 24 customer
+                requests, and saved each change in three ways. That makes 96 runs for each way, and every answer here is
+                a real one.</p>
+        </section>
+        <section>
+            <div id="summary" class="grid summary">
+                <div class="side">
+                    <h2>Results</h2>
+                    <p>All 96 runs of each way.</p>
+                </div>
+            </div>
+        </section>
+        <section id="run">
+            <div class="head">
+                <h2>One run, side by side</h2>
+                <p>Pick a model and a request, and compare what each way saved.</p>
+            </div>
+            <div class="grid controls">
+                <label>Model <select id="model"></select></label>
+                <label class="wide">The customer says <select id="request"></select></label>
+            </div>
+            <div class="grid">
+                <div id="goal" class="goal"></div>
+                <div id="cards" class="cards"></div>
+            </div>
+        </section>
+        <section>
+            <div class="head">
+                <h2>Every run</h2>
+                <p>Each square is one request with one model. Select a square to see it above.</p>
+            </div>
+            <ul id="legend" class="legend"></ul>
+            <p id="order" class="order"></p>
+            <table id="runs" class="runs" role="table"></table>
+        </section>
+        <section>
+            <div class="head">
+                <h2>Write a patch yourself</h2>
+                <p>This runs <code>safeApply</code> in your browser. Change the patch or the permissions, and see what
+                    the shop would save.</p>
+            </div>
+            <div class="playground">
+                <div class="options">
+                    <label>The assistant may change <select id="write">
+                            <option value="/order/items/**,/order/delivery/*">Items and delivery</option>
+                            <option value="/order/items/*/qty">Only quantities</option>
+                            <option value="">Nothing</option>
+                        </select></label>
+                    <h3 class="label">Examples</h3>
+                    <div id="examples" class="examples"></div>
+                </div>
+                <label class="editor">Patch <textarea id="patch" spellcheck="false"></textarea></label>
+                <div class="output">
+                    <h3 class="label">Result</h3>
+                    <div id="result" class="card" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="wrap bar">
+            <p>These are small models and one order, so your numbers can be different. <a
+                    href="https://github.com/gururaj1512/agent-json-patch/blob/main/demo/README.md">How the test was
+                    made</a></p>
+        </div>
+    </footer>
+    <script src="main.js"></script>
+</body>
+
+</html>

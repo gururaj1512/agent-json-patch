@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 186" width="900" height="186" role="img">
+<title>Write everything again: 279 tokens. Plain JSON Patch: 35 tokens. agent-json-patch: 38 tokens.</title>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", sans-serif;font-size:14px;fill:#efefef}.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12.5px}.muted{fill:#9ba1a8}.small{font-size:12px}.big{font-size:17px}.bold{font-weight:600}.middle{text-anchor:middle}.end{text-anchor:end}.onfill{fill:#ffffff;font-weight:600}.ondark{fill:#0b0b0b;font-weight:600}.rule{stroke:#30363d;stroke-width:1;fill:none}.arrow{stroke:#9ba1a8;stroke-width:1.5;fill:none}.tip{fill:#9ba1a8}.box{fill:#161b22;stroke:#30363d}.f-surface{fill:#0d1117}.f-card{fill:#161b22}.f-line{fill:#30363d}.f-text{fill:#efefef}.f-muted{fill:#9ba1a8}.f-good{fill:#0aac23}.f-goodwash{fill:#10301a}.f-neutral{fill:#6e7681}.f-warning{fill:#fbb315}.f-critical{fill:#dc3c3d}.f-badwash{fill:#3a1a1d}.f-accent{fill:#338ced}.f-accentwash{fill:#13294a}.f-rewrite{fill:#00a888}.f-patch{fill:#e76624}.f-agent{fill:#338ced}</style>
+<rect x="0" y="0" width="900" height="186" rx="0" class="f-surface"></rect>
+<text x="0" y="24" class="bold big">How much the model has to write</text>
+<text x="0" y="46" class="muted">Tokens for a typical request (median), with all attempts</text>
+<path d="M270 64V176" class="rule"></path>
+<text x="258" y="89" class="end">Write everything again</text>
+<path d="M270 74h566a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-566z" class="f-neutral"></path>
+<text x="848" y="89" class="bold">279</text>
+<text x="258" y="123" class="end">Plain JSON Patch</text>
+<path d="M270 108h67.50537634408602a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-67.50537634408602z" class="f-neutral"></path>
+<text x="349.505376344086" y="123" class="bold">35</text>
+<text x="258" y="157" class="bold end">agent-json-patch</text>
+<path d="M270 142h73.63440860215053a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-73.63440860215053z" class="f-accent"></path>
+<text x="355.63440860215053" y="157" class="bold">38</text>
+</svg>
