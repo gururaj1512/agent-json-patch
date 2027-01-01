@@ -11,6 +11,7 @@ var engine = require( './../lib/engine.js' );
 // TESTS //
 
 tape( 'engine: the file provides the functions which this package needs', function test( t ) {
+	t.strictEqual( engine.formatPointer( [ 'a/b', '0' ] ), '/a~1b/0', 'provides `formatPointer`' );
 	t.deepEqual( engine.parsePointer( '/a~1b/0' ), [ 'a/b', '0' ], 'provides `parsePointer`' );
 	t.end();
 });

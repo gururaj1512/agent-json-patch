@@ -8,7 +8,6 @@
 * ## Notes
 *
 * -   Arrays, class instances and built-ins such as `Date` are not JSON objects.
-* -   Objects from another realm, such as a `vm` context, are JSON objects.
 *
 * @private
 * @param {*} value - value to test
@@ -18,8 +17,7 @@
 * var bool = isObject( {} );
 * // returns true
 *
-* @example
-* var bool = isObject( [] );
+* bool = isObject( [] );
 * // returns false
 */
 function isObject( value ) {
