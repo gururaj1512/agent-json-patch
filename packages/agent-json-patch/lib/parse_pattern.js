@@ -9,20 +9,24 @@ var parsePointer = require( './engine.js' ).parsePointer;
 // MAIN //
 
 /**
-* Splits a path pattern into tokens.
+* Checks a path pattern, and splits it into tokens.
 *
 * ## Notes
 *
-* -   A pattern is a JSON Pointer (RFC 6901) which can contain two wildcards: `*` for one segment, and `**` at the end for everything below.
-* -   Patterns come from the developer, not from the model. Therefore, a wrong pattern throws, and the message can show it.
+* -   A pattern is a path from the `read`, `write` or `arrayKeys` option. It is a JSON Pointer (RFC 6901) which can contain two wildcards.
+* -   `*` stands for any one segment. For example, `/cart/items/*` is any item.
+* -   `**` stands for everything below a path, and can only be the last segment. For example, `/cart/**` is everything inside `/cart`.
+* -   Wildcards stay in the result as the tokens `*` and `**`, because `matchesPattern` handles them.
+* -   Patterns come from the developer, not from the model. Therefore, a wrong pattern throws, and the message shows it.
 *
 * @private
 * @param {string} pattern - path pattern
 * @throws {TypeError} must provide a string
-* @throws {Error} must provide a valid JSON Pointer
-* @throws {Error} pattern must not contain a forbidden key
-* @throws {Error} pattern can only contain `**` at the end
-* @returns {Array<string>} tokens
+* @throws {Error} must be empty or start with `/`
+* @throws {Error} each `~` must be followed by `0` or `1`
+* @throws {Error} must not contain `__proto__`, `constructor` or `prototype`
+* @throws {Error} can only contain `**` at the end
+* @returns {Array<string>} decoded tokens, or an empty array if the pattern is the whole document
 *
 * @example
 * var tokens = parsePattern( '/cart/items/*' );
@@ -31,6 +35,16 @@ var parsePointer = require( './engine.js' ).parsePointer;
 * @example
 * var tokens = parsePattern( '/cart/**' );
 * // returns [ 'cart', '**' ]
+*
+* @example
+* // `~1` stands for a `/` inside a key:
+* var tokens = parsePattern( '/a~1b' );
+* // returns [ 'a/b' ]
+*
+* @example
+* // The whole document:
+* var tokens = parsePattern( '' );
+* // returns []
 */
 function parsePattern( pattern ) {
 	var tokens;
