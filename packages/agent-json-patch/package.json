@@ -12,6 +12,10 @@
   },
   "homepage": "https://github.com/gururaj1512/agent-json-patch/tree/main/packages/agent-json-patch#readme",
   "bugs": "https://github.com/gururaj1512/agent-json-patch/issues",
+  "main": "./lib/index.js",
+  "files": [
+    "lib"
+  ],
   "scripts": {
     "test": "npm run test:unit",
     "test:unit": "tape \"test/*\""
