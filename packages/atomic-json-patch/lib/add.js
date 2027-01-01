@@ -13,12 +13,30 @@ var hasToken = require( './has_token.js' );
 /**
 * Inserts a value into an array.
 *
+* ## Notes
+*
+* -   Changes the array, so it must be a copy.
+* -   Items after the new one move one position to the right.
+*
 * @private
 * @param {Array} arr - array to change
-* @param {Array<string>} tokens - reference tokens of the new item
+* @param {Array<string>} tokens - reference tokens of the new item, from the root of the document
 * @param {*} value - value to insert
 * @throws {PatchError} position must exist, or be the end of the array
-* @returns {Object} operation which undoes the change
+* @returns {Object} `remove` operation which undoes the change
+*
+* @example
+* var arr = [ 'a', 'c' ];
+*
+* var undo = addItem( arr, [ 'tags', '1' ], 'b' );
+* // returns { 'op': 'remove', 'path': '/tags/1' }
+*
+* var item = arr[ 1 ];
+* // returns 'b'
+*
+* // `-` is the position after the last item:
+* undo = addItem( arr, [ 'tags', '-' ], 'd' );
+* // returns { 'op': 'remove', 'path': '/tags/3' }
 */
 function addItem( arr, tokens, value ) {
 	var token;
@@ -45,11 +63,31 @@ function addItem( arr, tokens, value ) {
 /**
 * Sets a property of an object.
 *
+* ## Notes
+*
+* -   Changes the object, so it must be a copy.
+*
 * @private
 * @param {Object} obj - object to change
-* @param {Array<string>} tokens - reference tokens of the property
+* @param {Array<string>} tokens - reference tokens of the property, from the root of the document
 * @param {*} value - value to set
-* @returns {Object} operation which undoes the change
+* @returns {Object} operation which undoes the change: `remove` for a new property, or `replace` for an existing one
+*
+* @example
+* var obj = {
+*     'title': 'Chart'
+* };
+*
+* // A new property:
+* var undo = addProperty( obj, [ 'size' ], 5 );
+* // returns { 'op': 'remove', 'path': '/size' }
+*
+* // An existing property:
+* undo = addProperty( obj, [ 'title' ], 'Sales' );
+* // returns { 'op': 'replace', 'path': '/title', 'value': 'Chart' }
+*
+* var title = obj.title;
+* // returns 'Sales'
 */
 function addProperty( obj, tokens, value ) {
 	var token;
@@ -83,6 +121,7 @@ function addProperty( obj, tokens, value ) {
 *
 * -   Does not change the original document.
 * -   Replaces the value if the property already exists.
+* -   Replaces the whole document if there are no tokens.
 * -   Does not copy the value, so copy it first if it comes from a patch.
 * -   Tokens must not be `__proto__`, `constructor` or `prototype`.
 *
@@ -92,7 +131,7 @@ function addProperty( obj, tokens, value ) {
 * @param {*} value - value to add
 * @throws {PatchError} parent must exist and be an array or object
 * @throws {PatchError} array position must exist, or be the end of the array
-* @returns {Object} new document and the list of operations which undo the change
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
 *
 * @example
 * var result = add( [ 'a', 'c' ], [ '1' ], 'b' );

@@ -23,7 +23,7 @@ var hasToken = require( './has_token.js' );
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens, with at least one token
 * @throws {PatchError} path must exist
-* @returns {Object} new document and the list of operations which undo the change
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
 *
 * @example
 * var result = remove( [ 'a', 'b', 'c' ], [ '1' ] );

@@ -14,12 +14,13 @@ var hasToken = require( './has_token.js' );
 * ## Notes
 *
 * -   Returns the value itself, not a copy.
+* -   Returns the whole document if there are no tokens.
 *
 * @private
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens
 * @throws {PatchError} path must exist
-* @returns {*} value
+* @returns {*} value at the path
 *
 * @example
 * var document = {

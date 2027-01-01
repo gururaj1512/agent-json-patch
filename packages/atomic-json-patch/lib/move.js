@@ -17,6 +17,7 @@ var add = require( './add.js' );
 *
 * -   Does not change the original document.
 * -   Removes the value first, so `to` refers to the document without it.
+* -   Needs two operations to undo it, one for each step.
 * -   Moving a value to its own place changes nothing, so it returns the same document.
 * -   `to` must not be inside `from`, as a value cannot be moved into itself.
 * -   Tokens must not be `__proto__`, `constructor` or `prototype`.
@@ -27,7 +28,7 @@ var add = require( './add.js' );
 * @param {Array<string>} to - reference tokens of the new place
 * @throws {PatchError} `from` must exist
 * @throws {PatchError} must be able to add a value at `to`
-* @returns {Object} new document and the list of operations which undo the change
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
 *
 * @example
 * var result = move( [ 'a', 'b', 'c' ], [ '0' ], [ '2' ] );

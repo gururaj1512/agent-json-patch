@@ -11,6 +11,11 @@ var RE_INDEX = /^(?:0|[1-9][0-9]*)$/;
 /**
 * Tests if a reference token is an array index (RFC 6901, section 4).
 *
+* ## Notes
+*
+* -   An index is `0`, or digits without a leading zero. `-` is not an index.
+* -   Does not check if an array has the index.
+*
 * @private
 * @param {string} token - reference token
 * @returns {boolean} boolean indicating if a token is an array index

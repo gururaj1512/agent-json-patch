@@ -18,6 +18,22 @@ var isIndex = require( './is_index.js' );
 * @param {string} token - reference token
 * @param {boolean} isLast - boolean indicating if the token is the last one of its path
 * @returns {string} reason
+*
+* @example
+* var reason = explain( [ 'a' ], '5', true );
+* // returns 'array position is out of range'
+*
+* reason = explain( [ 'a' ], '01', true );
+* // returns 'array position must be a whole number without leading zeros'
+*
+* reason = explain( 'a', 'b', true );
+* // returns 'parent is not an array or object'
+*
+* reason = explain( {}, 'b', true );
+* // returns 'path does not exist'
+*
+* reason = explain( {}, 'b', false );
+* // returns 'parent does not exist'
 */
 function explain( parent, token, isLast ) {
 	if ( Array.isArray( parent ) ) {
@@ -39,11 +55,15 @@ function explain( parent, token, isLast ) {
 /**
 * Returns the error for a path which does not exist.
 *
+* ## Notes
+*
+* -   Returns the error and does not throw it, so that `throw` is visible where the problem is found.
+*
 * @private
 * @param {*} parent - value which should contain the missing token
 * @param {Array<string>} tokens - reference tokens of the whole path
 * @param {NonNegativeInteger} index - position of the missing token in `tokens`
-* @returns {PatchError} error
+* @returns {PatchError} error with the code `NOT_FOUND` and the whole path
 *
 * @example
 * var error = notFoundError( [ 'a' ], [ 'tags', '5' ], 1 );

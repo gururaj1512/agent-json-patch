@@ -24,7 +24,7 @@ var isEqual = require( './is_equal.js' );
 * @param {*} value - expected value
 * @throws {PatchError} path must exist
 * @throws {PatchError} values must be equal
-* @returns {Object} same document and an empty list of undo operations
+* @returns {Object} same document (`document`), and an empty list (`undo`)
 *
 * @example
 * var result = testValue( [ 'a', 'b' ], [ '1' ], 'b' );

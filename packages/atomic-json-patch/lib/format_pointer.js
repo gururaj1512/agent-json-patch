@@ -22,6 +22,16 @@ var RE_SLASH = /\//g;
 * @private
 * @param {*} value - value to test
 * @returns {boolean} boolean indicating if a value is an array of strings
+*
+* @example
+* var bool = isStringArray( [ 'a', '0' ] );
+* // returns true
+*
+* bool = isStringArray( [ 'a', 0 ] );
+* // returns false
+*
+* bool = isStringArray( 'a' );
+* // returns false
 */
 function isStringArray( value ) {
 	var i;
@@ -43,6 +53,11 @@ function isStringArray( value ) {
 
 /**
 * Joins reference tokens into a JSON Pointer (RFC 6901, section 3).
+*
+* ## Notes
+*
+* -   Encodes `~` as `~0` and `/` as `~1`.
+* -   Returns an empty string, which refers to the whole document, if there are no tokens.
 *
 * @param {Array<string>} tokens - reference tokens
 * @throws {PatchError} must provide an array of strings

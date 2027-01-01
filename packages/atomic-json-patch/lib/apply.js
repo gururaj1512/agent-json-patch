@@ -18,11 +18,33 @@ var add = require( './add.js' );
 /**
 * Applies one operation.
 *
+* ## Notes
+*
+* -   Does not change the original document.
+*
 * @private
 * @param {*} document - JSON document
-* @param {Object} operation - operation from `parseOperation`
-* @throws {PatchError} must be able to apply the operation
-* @returns {Object} new document and the list of operations which undo the change
+* @param {Object} operation - operation, from `parseOperation`
+* @param {string} operation.op - name of the operation
+* @param {Array<string>} operation.path - reference tokens of `path`
+* @param {Array<string>} [operation.from] - reference tokens of `from`, for `move` and `copy`
+* @param {*} [operation.value] - value, for `add`, `replace` and `test`
+* @throws {PatchError} every path must exist, except a new one in `add`, `move` and `copy`
+* @throws {PatchError} values must be equal, for `test`
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
+*
+* @example
+* var operation = {
+*     'op': 'remove',
+*     'path': [ '0' ]
+* };
+* var result = applyOperation( [ 'a', 'b' ], operation );
+*
+* var document = result.document;
+* // returns [ 'b' ]
+*
+* var path = result.undo[ 0 ].path;
+* // returns '/0'
 */
 function applyOperation( document, operation ) {
 	switch ( operation.op ) {
@@ -47,7 +69,17 @@ function applyOperation( document, operation ) {
 * @private
 * @param {PatchError} error - reason
 * @param {(NonNegativeInteger|null)} index - position of the failed operation, or `null` if there is none
-* @returns {Object} result
+* @returns {Object} result with `ok`, which is `false`, and a list with one error (`errors`)
+*
+* @example
+* var error = new PatchError( 'NOT_FOUND', '/tags/5', 'array position is out of range' );
+* var result = createFailure( error, 1 );
+*
+* var ok = result.ok;
+* // returns false
+*
+* var details = result.errors[ 0 ];
+* // returns { 'code': 'NOT_FOUND', 'operation': 1, 'path': '/tags/5', 'message': 'array position is out of range' }
 */
 function createFailure( error, index ) {
 	var details = {
@@ -73,11 +105,15 @@ function createFailure( error, index ) {
 * -   Does not change the document or the patch.
 * -   Checks the whole patch before applying the first operation.
 * -   Returns an error if the patch fails, and throws only if the document is not JSON.
+* -   Stops at the first operation which fails.
+* -   On success, the result has `ok` (`true`), the new document (`document`) and a patch which reverses the change (`undo`).
+* -   On failure, the result has `ok` (`false`) and a list with one error (`errors`). The error has a `code`, the position of the operation (`operation`), a `path` and a `message`.
+* -   An unexpected error is thrown, so that a bug is never reported as a bad patch.
 *
 * @param {*} document - JSON document
 * @param {Array<Object>} patch - JSON Patch
 * @throws {PatchError} first argument must be a JSON value
-* @returns {Object} result
+* @returns {Object} result with the new document, or with an error
 *
 * @example
 * var patch = [
@@ -97,6 +133,21 @@ function createFailure( error, index ) {
 *
 * var path = result.undo[ 0 ].path;
 * // returns '/2'
+*
+* @example
+* var patch = [
+*     {
+*         'op': 'remove',
+*         'path': '/5'
+*     }
+* ];
+* var result = apply( [ 'a', 'b' ], patch );
+*
+* var ok = result.ok;
+* // returns false
+*
+* var error = result.errors[ 0 ];
+* // returns { 'code': 'NOT_FOUND', 'operation': 0, 'path': '/5', 'message': 'array position is out of range' }
 */
 function apply( document, patch ) {
 	var operations;

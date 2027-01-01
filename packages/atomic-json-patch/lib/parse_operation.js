@@ -22,11 +22,24 @@ var OPERATIONS = [ 'add', 'remove', 'replace', 'move', 'copy', 'test' ];
 /**
 * Returns a field of an operation.
 *
+* ## Notes
+*
+* -   An undefined field counts as missing, but `null` is a value.
+*
 * @private
-* @param {Object} operation - operation
-* @param {string} name - field name
+* @param {Object} operation - operation as written in the patch
+* @param {string} name - field name, such as `path`
 * @throws {PatchError} field must exist
 * @returns {*} field value
+*
+* @example
+* var operation = {
+*     'op': 'remove',
+*     'path': '/title'
+* };
+*
+* var path = getField( operation, 'path' );
+* // returns '/title'
 */
 function getField( operation, name ) {
 	if ( !hasToken( operation, name ) ) {
@@ -39,11 +52,21 @@ function getField( operation, name ) {
 * Splits the pointer in a field into reference tokens which are safe to use as keys.
 *
 * @private
-* @param {Object} operation - operation
-* @param {string} name - field name
+* @param {Object} operation - operation as written in the patch
+* @param {string} name - field name, either `path` or `from`
+* @throws {PatchError} field must exist
 * @throws {PatchError} field must be a valid JSON Pointer
 * @throws {PatchError} pointer must not contain a forbidden key
 * @returns {Array<string>} reference tokens
+*
+* @example
+* var operation = {
+*     'op': 'remove',
+*     'path': '/a~1b/0'
+* };
+*
+* var tokens = parseField( operation, 'path' );
+* // returns [ 'a/b', '0' ]
 */
 function parseField( operation, name ) {
 	var pointer;
@@ -70,6 +93,14 @@ function parseField( operation, name ) {
 * @param {Array<string>} path - reference tokens
 * @param {Array<string>} parent - reference tokens of the other path
 * @returns {boolean} boolean indicating if a path is inside another path
+*
+* @example
+* var bool = isInside( [ 'a', 'b' ], [ 'a' ] );
+* // returns true
+*
+* // A path is not inside itself:
+* bool = isInside( [ 'a' ], [ 'a' ] );
+* // returns false
 */
 function isInside( path, parent ) {
 	return path.length > parent.length && isEqual( path.slice( 0, parent.length ), parent );
@@ -85,12 +116,19 @@ function isInside( path, parent ) {
 *
 * -   Finds every mistake which can be found without the document.
 * -   Ignores fields which the operation does not use.
+* -   In the result, `from` and `value` are `undefined` if the operation does not use them.
 * -   Copies the value, so that the new document never shares anything with the patch.
 *
 * @private
 * @param {*} operation - operation to check
-* @throws {PatchError} must provide a valid operation
-* @returns {Object} operation with reference tokens instead of pointers
+* @throws {PatchError} must provide an object
+* @throws {PatchError} `op` must be the name of an operation
+* @throws {PatchError} every field which the operation uses must exist
+* @throws {PatchError} `path` and `from` must be valid JSON Pointers without a forbidden key
+* @throws {PatchError} `value` must be a JSON value with at most 1,000 levels
+* @throws {PatchError} must not remove the whole document
+* @throws {PatchError} must not move a value into itself
+* @returns {Object} operation with its name (`op`), the reference tokens of its pointers (`path` and `from`) and a copy of its value (`value`)
 *
 * @example
 * var operation = {

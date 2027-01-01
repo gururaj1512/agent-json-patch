@@ -25,7 +25,7 @@ var findValue = require( './find_value.js' );
 * @throws {PatchError} second argument must be a valid JSON Pointer
 * @throws {PatchError} pointer must not contain a forbidden key
 * @throws {PatchError} path must exist
-* @returns {*} value
+* @returns {*} value at the pointer
 *
 * @example
 * var document = {

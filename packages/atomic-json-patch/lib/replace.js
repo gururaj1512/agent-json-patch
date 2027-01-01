@@ -17,6 +17,8 @@ var add = require( './add.js' );
 * ## Notes
 *
 * -   Does not change the original document.
+* -   Replaces the whole document if there are no tokens.
+* -   Unlike `add`, never creates a new property or item.
 * -   Does not copy the value, so copy it first if it comes from a patch.
 * -   Tokens must not be `__proto__`, `constructor` or `prototype`.
 *
@@ -25,7 +27,7 @@ var add = require( './add.js' );
 * @param {Array<string>} tokens - reference tokens
 * @param {*} value - new value
 * @throws {PatchError} path must exist
-* @returns {Object} new document and the list of operations which undo the change
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
 *
 * @example
 * var result = replace( [ 'a', 'b' ], [ '1' ], 'c' );

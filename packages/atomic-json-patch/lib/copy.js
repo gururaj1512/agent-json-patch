@@ -23,7 +23,7 @@ var add = require( './add.js' );
 * @param {Array<string>} to - reference tokens of the new place
 * @throws {PatchError} `from` must exist
 * @throws {PatchError} must be able to add a value at `to`
-* @returns {Object} new document and the list of operations which undo the change
+* @returns {Object} new document (`document`), and the list of operations which undo the change (`undo`)
 *
 * @example
 * var result = copy( [ 'a', 'b' ], [ '0' ], [ '-' ] );

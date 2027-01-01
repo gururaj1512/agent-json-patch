@@ -7,6 +7,7 @@
 *
 * ## Notes
 *
+* -   The error has a `name`, which is always `PatchError`, and the three arguments as `code`, `path` and `message`.
 * -   Messages must not include values from a document or patch, as an agent may read them.
 *
 * @private

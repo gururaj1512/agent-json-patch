@@ -12,6 +12,7 @@ var isObject = require( './is_object.js' );
 *
 * ## Notes
 *
+* -   `NaN` and `Infinity` are not JSON values.
 * -   Does not search inside arrays and objects, as this would be slow for a large document.
 *
 * @private

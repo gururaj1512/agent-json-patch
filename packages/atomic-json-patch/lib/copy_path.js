@@ -12,9 +12,26 @@ var isObject = require( './is_object.js' );
 /**
 * Copies an array or object, but not the values inside it.
 *
+* ## Notes
+*
+* -   Keeps a `__proto__` key as ordinary data.
+*
 * @private
 * @param {*} value - value to copy
 * @returns {*} copy, or the value itself if it is not an array or object
+*
+* @example
+* var arr = [ 1, 2 ];
+*
+* var copy = copyContainer( arr );
+* // returns [ 1, 2 ]
+*
+* var bool = ( copy === arr );
+* // returns false
+*
+* @example
+* var value = copyContainer( 'a' );
+* // returns 'a'
 */
 function copyContainer( value ) {
 	if ( Array.isArray( value ) ) {
@@ -45,7 +62,8 @@ function copyContainer( value ) {
 * @param {*} document - JSON document
 * @param {Array<string>} tokens - reference tokens, with at least one token
 * @throws {PatchError} every token except the last one must exist
-* @returns {Object} new document and the parent of the last token
+* @throws {PatchError} parent of the last token must be an array or object
+* @returns {Object} new document (`document`), and the array or object in it which holds the last token (`parent`)
 *
 * @example
 * var document = {
