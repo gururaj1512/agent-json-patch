@@ -6,6 +6,16 @@ var tape = require( 'tape' );
 var parseOptions = require( './../lib/parse_options.js' );
 
 
+// FUNCTIONS //
+
+/**
+* Does nothing.
+*
+* @private
+*/
+function noop() {}
+
+
 // TESTS //
 
 tape( 'parseOptions: main export is a function', function test( t ) {
@@ -23,7 +33,8 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 		'arrayKeys': {
 			'/cart/items': 'id'
 		},
-		'maxCopiedValues': 0
+		'maxCopiedValues': 0,
+		'validate': noop
 	});
 	expected = {
 		'read': [ [ 'title' ], [ 'cart', '**' ] ],
@@ -34,7 +45,8 @@ tape( 'parseOptions: the function prepares every option', function test( t ) {
 				'field': 'id'
 			}
 		],
-		'maxCopiedValues': 0
+		'maxCopiedValues': 0,
+		'validate': noop
 	};
 	t.deepEqual( actual, expected, 'returns expected value' );
 	t.end();
@@ -45,7 +57,8 @@ tape( 'parseOptions: a missing option allows nothing', function test( t ) {
 		'read': [],
 		'write': [],
 		'lists': [],
-		'maxCopiedValues': 10000
+		'maxCopiedValues': 10000,
+		'validate': null
 	};
 	t.deepEqual( parseOptions( {} ), expected, 'no options' );
 	t.deepEqual( parseOptions({
@@ -124,6 +137,23 @@ tape( 'parseOptions: the function throws an error if `maxCopiedValues` is not a 
 			'name': 'TypeError',
 			'message': 'invalid option. `maxCopiedValues` must be a nonnegative integer.'
 		}, 'throws for ' + String( values[ i ] ) );
+	}
+	t.end();
+});
+
+tape( 'parseOptions: the function throws an error if `validate` is not a function', function test( t ) {
+	var values;
+	var i;
+
+	values = [ 'a', 5, null, true, [], {} ];
+
+	for ( i = 0; i < values.length; i++ ) {
+		t.throws( parseOptions.bind( null, {
+			'validate': values[ i ]
+		}), {
+			'name': 'TypeError',
+			'message': 'invalid option. `validate` must be a function.'
+		}, 'throws for ' + JSON.stringify( values[ i ] ) );
 	}
 	t.end();
 });

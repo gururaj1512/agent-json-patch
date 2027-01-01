@@ -311,3 +311,74 @@ tape( 'safeApply: an error which is not about the patch is not hidden', function
 	t.throws( safeApply.bind( null, createState(), [ operation ], OPTIONS ), RangeError, 'throws the original error' );
 	t.end();
 });
+
+tape( 'safeApply: the validator decides if the new state is accepted', function test( t ) {
+	var options;
+	var result;
+	var state;
+
+	options = Object.assign( {}, OPTIONS );
+	options.validate = validate;
+	state = createState();
+
+	result = safeApply( state, [
+		create( 'remove', '/cart/items/milk' ),
+		create( 'replace', '/cart/items/eggs/qty', 'lots' ),
+		create( 'add', '/cart/items/rice', item( 'rice', 1.5 ) )
+	], options );
+
+	t.deepEqual( result, {
+		'ok': false,
+		'errors': [
+			{
+				'code': 'VALIDATION_FAILED',
+				'operation': null,
+				'path': '/cart/items/eggs/qty',
+				'message': 'must be a whole number'
+			},
+			{
+				'code': 'VALIDATION_FAILED',
+				'operation': null,
+				'path': '/cart/items/rice/qty',
+				'message': 'must be a whole number'
+			}
+		]
+	}, 'returns every problem, with the IDs from the new state' );
+	t.deepEqual( state, createState(), 'does not change the state' );
+
+	result = safeApply( state, [ create( 'replace', '/cart/items/eggs/qty', 12 ) ], options );
+	t.strictEqual( result.ok, true, 'accepts a valid state' );
+	t.deepEqual( result.state.cart.items[ 2 ], item( 'eggs', 12 ), 'changes of the validator are not saved' );
+	t.end();
+
+	function validate( next ) {
+		var out;
+		var i;
+
+		out = [];
+
+		for ( i = 0; i < next.cart.items.length; i++ ) {
+			if ( !Number.isInteger( next.cart.items[ i ].qty ) ) {
+				out.push({
+					'path': '/cart/items/' + i + '/qty',
+					'message': 'must be a whole number'
+				});
+			}
+			next.cart.items[ i ].checked = true;
+		}
+		return out;
+	}
+});
+
+tape( 'safeApply: the validator does not run if an operation fails', function test( t ) {
+	var options = Object.assign( {}, OPTIONS );
+	options.validate = validate;
+
+	t.strictEqual( safeApply( createState(), [ create( 'remove', '/user' ) ], options ).errors[ 0 ].code, 'WRITE_DENIED', 'returns the first error' );
+	t.end();
+
+	function validate() {
+		t.fail( 'should not run' );
+		return [];
+	}
+});

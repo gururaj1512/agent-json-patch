@@ -62,6 +62,29 @@ function parseLimit( limit ) {
 	return limit;
 }
 
+/**
+* Checks the validator.
+*
+* @private
+* @param {*} validate - validator
+* @throws {TypeError} must provide a function
+* @returns {Function} validator
+*
+* @example
+* function validate() {
+*     return [];
+* }
+*
+* var fcn = parseValidator( validate );
+* // returns validate
+*/
+function parseValidator( validate ) {
+	if ( typeof validate !== 'function' ) {
+		throw new TypeError( 'invalid option. `validate` must be a function.' );
+	}
+	return validate;
+}
+
 
 // MAIN //
 
@@ -78,10 +101,11 @@ function parseLimit( limit ) {
 * @param {Array<string>} [options.write=[]] - paths the model may change
 * @param {Object} [options.arrayKeys={}] - path of each ID-based list, mapped to the name of its ID field
 * @param {NonNegativeInteger} [options.maxCopiedValues=10000] - number of JSON values which `copy` may add in one patch
+* @param {Function} [options.validate] - function which returns the problems of a new state
 * @throws {TypeError} options argument must be an object
 * @throws {TypeError} must provide valid options
 * @throws {Error} each path must be a valid pattern
-* @returns {Object} tokens of the patterns (`read` and `write`), the ID-based lists (`lists`) and `maxCopiedValues`
+* @returns {Object} tokens of the patterns (`read` and `write`), the ID-based lists (`lists`), `maxCopiedValues`, and `validate` or `null`
 *
 * @example
 * var options = {
@@ -103,7 +127,8 @@ function parseOptions( options ) {
 		'read': ( options.read === void 0 ) ? [] : parsePatterns( options.read, 'read' ),
 		'write': ( options.write === void 0 ) ? [] : parsePatterns( options.write, 'write' ),
 		'lists': ( options.arrayKeys === void 0 ) ? [] : parseArrayKeys( options.arrayKeys ),
-		'maxCopiedValues': ( options.maxCopiedValues === void 0 ) ? MAX_COPIED_VALUES : parseLimit( options.maxCopiedValues )
+		'maxCopiedValues': ( options.maxCopiedValues === void 0 ) ? MAX_COPIED_VALUES : parseLimit( options.maxCopiedValues ),
+		'validate': ( options.validate === void 0 ) ? null : parseValidator( options.validate )
 	};
 }
 

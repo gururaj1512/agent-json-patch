@@ -5,6 +5,7 @@
 var AgentPatchError = require( './agent_patch_error.js' );
 var parseOperation = require( './parse_operation.js' );
 var runOperation = require( './run_operation.js' );
+var runValidator = require( './run_validator.js' );
 var parseOptions = require( './parse_options.js' );
 var checkLists = require( './check_lists.js' );
 var checkState = require( './check_state.js' );
@@ -16,26 +17,34 @@ var checkState = require( './check_state.js' );
 * Creates the result for a patch which failed.
 *
 * @private
-* @param {AgentPatchError} error - reason
+* @param {Array<AgentPatchError>} errors - reasons
 * @param {(NonNegativeInteger|null)} index - position of the failed operation, or `null` if there is none
 * @returns {Object} result
 *
 * @example
-* var result = createFailure( new AgentPatchError( 'NOT_FOUND', '/a', 'this path does not exist' ), 1 );
+* var reasons = [ new AgentPatchError( 'NOT_FOUND', '/a', 'this path does not exist' ) ];
+* var result = createFailure( reasons, 1 );
 *
 * var errors = result.errors;
 * // returns [ { 'code': 'NOT_FOUND', 'operation': 1, 'path': '/a', 'message': 'this path does not exist' } ]
 */
-function createFailure( error, index ) {
-	var details = {
-		'code': error.code,
-		'operation': index,
-		'path': error.path,
-		'message': error.message
-	};
+function createFailure( errors, index ) {
+	var out;
+	var i;
+
+	out = [];
+
+	for ( i = 0; i < errors.length; i++ ) {
+		out.push({
+			'code': errors[ i ].code,
+			'operation': index,
+			'path': errors[ i ].path,
+			'message': errors[ i ].message
+		});
+	}
 	return {
 		'ok': false,
-		'errors': [ details ]
+		'errors': out
 	};
 }
 
@@ -57,7 +66,9 @@ function createFailure( error, index ) {
 * @param {Array<string>} [options.write=[]] - paths the model may change
 * @param {Object} [options.arrayKeys={}] - path of each ID-based list, mapped to the name of its ID field
 * @param {NonNegativeInteger} [options.maxCopiedValues=10000] - number of JSON values which `copy` may add in one patch
+* @param {Function} [options.validate] - function which gets the new state, and returns an array of problems with a `path` and a `message`
 * @throws {TypeError} must provide valid options
+* @throws {TypeError} validator must return an array of problems
 * @throws {Error} each path in the options must be a valid pattern
 * @throws {AgentPatchError} state must be JSON, and at most 1,000 levels deep
 * @throws {AgentPatchError} every item of an ID-based list must have a valid and unique ID
@@ -93,6 +104,7 @@ function createFailure( error, index ) {
 function safeApply( state, patch, options ) {
 	var operations;
 	var available;
+	var errors;
 	var undo;
 	var out;
 	var i;
@@ -102,7 +114,7 @@ function safeApply( state, patch, options ) {
 	checkLists( state, [], options.lists );
 
 	if ( !Array.isArray( patch ) ) {
-		return createFailure( new AgentPatchError( 'INVALID_PATCH', null, 'patch must be an array of operations' ), null );
+		return createFailure( [ new AgentPatchError( 'INVALID_PATCH', null, 'patch must be an array of operations' ) ], null );
 	}
 	available = options.maxCopiedValues;
 	operations = [];
@@ -125,7 +137,14 @@ function safeApply( state, patch, options ) {
 		if ( !( error instanceof AgentPatchError ) ) {
 			throw error;
 		}
-		return createFailure( error, i );
+		return createFailure( [ error ], i );
+	}
+	if ( options.validate !== null ) {
+		errors = runValidator( state, options );
+
+		if ( errors.length > 0 ) {
+			return createFailure( errors, null );
+		}
 	}
 	return {
 		'ok': true,
